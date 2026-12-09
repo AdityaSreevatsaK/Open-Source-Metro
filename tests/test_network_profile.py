@@ -1,0 +1,87 @@
+"""Offline checks for the integrated network design candidate."""
+from collections import Counter
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import json
+import unittest
+import xml.etree.ElementTree as ET
+
+from open_source_metro.compact_profile import compact_plan
+from open_source_metro.mobile_profile import mobile_plan
+from open_source_metro.network_profile import render_network
+from open_source_metro.profile_cli import export_profile
+
+FIXTURE = Path(__file__).resolve().parents[1] / "examples/demo-activity.json"
+
+
+def fixture():
+    return json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+
+def cells(root):
+    return [e for e in root.iter() if e.get("class") == "network-day"]
+
+
+class NetworkProfileTests(unittest.TestCase):
+    def test_station_and_shared_week_provenance(self):
+        for layout, plan_builder in (("compact", compact_plan), ("mobile", mobile_plan)):
+            raw = fixture()
+            p = plan_builder(raw)
+            expected = {(r["repo"]["full_name"], str(s["week"]), s["kind"])
+                        for r in p["routes"] for s in r["stations"]}
+            shared = Counter(w for r in p["routes"] for w in r["weeks"])
+            for theme in ("midnight", "paper"):
+                svg = render_network(raw, layout=layout, theme=theme)
+                root = ET.fromstring(svg)
+                stations = [x for x in root.iter() if x.get("class") == "network-station"]
+                actual = {(x.get("data-repo"), x.get("data-week"), x.get("data-kind")) for x in stations}
+                self.assertEqual(actual, expected)
+                self.assertEqual(len(actual), len(stations))
+                self.assertEqual({int(x.get("data-week")): int(x.get("data-repos"))
+                                  for x in root.iter() if x.get("class") == "network-interchange"},
+                                 {w:n for w,n in shared.items() if n>=2})
+                self.assertIn("not a dependency", svg)
+                self.assertEqual(render_network(raw, layout=layout, theme=theme), svg)
+
+    def test_adaptive_height_and_legend_clearance(self):
+        raw = fixture()
+        sparse = deepcopy(raw)
+        sparse["repositories"] = []
+        sparse["activity"] = []
+        for layout in ("compact", "mobile"):
+            dense = ET.fromstring(render_network(raw, layout=layout))
+            empty = ET.fromstring(render_network(sparse, layout=layout))
+            self.assertLess(int(empty.get("height")), int(dense.get("height")))
+            day_bottom = max(float(e.get("y"))+float(e.get("height")) for e in cells(dense))
+            legend = next(e for e in dense.iter() if (e.text or "").startswith("Blank ="))
+            self.assertGreater(float(legend.get("y")), day_bottom+12)
+
+    def test_graphql_counts_are_independent_and_unknown_distinct(self):
+        raw = fixture()
+        raw["source"] = "github"
+        raw["_calendar"] = {"provider": "github-graphql", "kind": "github-profile-visible-contributions",
+            "username": raw["user"]["login"], "total_contributions": 3,
+            "window_from": "2025-11-16T00:00:00Z", "window_to": "2026-11-16T00:00:00Z",
+            "days": [{"date": "2026-11-14", "count": 3}, {"date": "2026-11-15", "count": 0}]}
+        for layout in ("compact", "mobile"):
+            root = ET.fromstring(render_network(raw, layout=layout))
+            index = {e.get("data-date"): e for e in cells(root)}
+            self.assertEqual(sum(int(e.get("data-count", "0")) for e in cells(root)), 3)
+            self.assertEqual(index["2026-11-15"].get("data-count"), "0")
+            self.assertIsNone(index["2026-11-13"].get("data-count"))
+            self.assertEqual(index["2026-11-13"].get("data-calendar-status"), "unknown")
+
+    def test_opt_in_export(self):
+        with TemporaryDirectory() as tmp:
+            export_profile(fixture(), Path(tmp), design="network")
+            for name in ("profile-compact.svg", "profile-mobile.svg"):
+                self.assertEqual(ET.parse(Path(tmp)/name).getroot().get("data-design"), "network")
+
+    def test_untrusted_name_escaped(self):
+        raw = fixture()
+        raw["repositories"][0]["name"] = "<unsafe>&"
+        svg = render_network(raw)
+        ET.fromstring(svg)
+        self.assertIn("&lt;unsafe&gt;&amp;", svg)
+        self.assertNotIn("<unsafe>", svg)
