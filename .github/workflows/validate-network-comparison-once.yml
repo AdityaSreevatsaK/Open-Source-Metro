@@ -1,0 +1,58 @@
+# Owner-authorised bounded comparison; never merge this branch.
+name: Compare classic and integrated public Metro profiles
+on:
+  push:
+    branches: [validation/network-comparison-2026-12-09]
+    paths: ['.github/workflows/validate-network-comparison-once.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '139c6d35f689119603b81c6e4950817a83d144f6'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install and run offline tests
+        run: |
+          python -m pip install -e .
+          python -m unittest discover -s tests -v
+      - name: Collect one bounded public profile
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m open_source_metro.profile_cli --username AdityaSreevatsaK --max-repos 12 --pages 2 --days 365 --layout both --theme midnight --require-calendar --output comparison/classic-midnight
+      - name: Generate other designs and themes from identical snapshot
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from open_source_metro.profile_cli import export_profile
+          source = Path("comparison/classic-midnight/source-snapshot.json")
+          raw = json.loads(source.read_text(encoding="utf-8"))
+          assert raw["source"] == "github"
+          assert len(raw["repositories"]) <= 12
+          assert sum(d["count"] for d in raw["_calendar"]["days"]) == raw["_calendar"]["total_contributions"]
+          for design, theme in (("classic", "paper"), ("network", "midnight"), ("network", "paper")):
+              export_profile(raw, Path("comparison") / f"{design}-{theme}", design=design, theme=theme)
+          for name in ("classic-midnight", "classic-paper", "network-midnight", "network-paper"):
+              folder = Path("comparison") / name
+              assert json.loads((folder / "source-snapshot.json").read_text(encoding="utf-8")) == raw
+              for layout in ("compact", "mobile"):
+                  root = ET.parse(folder / f"profile-{layout}.svg").getroot()
+                  assert root.attrib["role"] == "img"
+                  if name.startswith("network"):
+                      assert root.attrib["data-design"] == "network"
+          print(f"Validated {len(raw['repositories'])} public repositories; {len(raw['activity'])} source events; {raw['_calendar']['total_contributions']} GitHub calendar contributions")
+      - name: Upload comparison for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: metro-network-design-comparison
+          path: comparison/
+          if-no-files-found: error
+          retention-days: 7
