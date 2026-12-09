@@ -32,7 +32,7 @@ py -3 -m open_source_metro.profile_cli --input examples/demo-activity.json --out
 
 Output: `source-snapshot.json`, `profile-compact.svg`, `profile-mobile.svg` and `README_SNIPPET.md`. Use `--featured owner/repo` to pick an included repository, `--repos owner/repo,owner/other` to choose the **live collection scope**, and `--theme paper` for the lighter design.
 
-**Important:** This is **not** GitHub's complete contributions calendar. Commits are from the current default branch; other repos, branch histories, reviews and private contributions may be absent. The source manifest describes the precise window and omissions. Blank cells are *unobserved*, not proven zero contributions.
+**Important:** This is **not** GitHub's complete contributions calendar. Commits are from the current default branch; other repos, branch histories, reviews and private contributions may be absent. The source manifest describes the precise window and omissions. In REST-only mode blank cells are unobserved. With GraphQL, outlined cells are unknown dates; filled blank cells are returned zeros.
 
 **No-code option:** From the repository's **Actions** tab, select **Generate public Metro profile (manual)** → **Run workflow**, enter a public username, then download the `open-source-metro-public-profile` artifact. It contains both requested SVGs, the source and coverage manifest, and suggested README embed text. Artifacts expire after **7 days**; no changes are pushed to any profile.
 
@@ -122,7 +122,7 @@ The complete storyboard and its interactive browser event register remain availa
 
 </details>
 
-**These gallery assets are fictional samples, not your real GitHub activity.** The showcase adds 108 clearly marked, deliberately invented event records to the ten-event demo. The fixture version adds none. There is no live GitHub collector.
+**These gallery assets are fictional samples, not your real GitHub activity.** The showcase adds 108 clearly marked, deliberately invented event records to the ten-event demo. The fixture version adds none. Live collection is separate from these synthetic examples; see the profile generator above.
 
 **Try the working, offline browser replay:**
 
@@ -141,13 +141,13 @@ py -3 -m pip install -e ".[animation]"
 py -3 tools/render_replay_gif.py --input examples/demo-activity.json --output output/living-network-replay.gif --showcase --frames 24 --width 760 --duration-ms 180
 ```
 
-**Read:** [Living Network design, architecture, semantic rules and limitations](docs/LIVING_NETWORK_EXPERIMENT.md). This is a **separate design experiment on `design/living-network-v1`**, not a replacement for the current production baseline or an approved public release.
+**Read:** [Living Network design, architecture, semantic rules and limitations](docs/LIVING_NETWORK_EXPERIMENT.md). Living Network was merged in PR #1 and remains a design candidate, alongside the original Atlas renderer.
 
 ---
 
 **A GitHub-style contribution calendar that doubles as a metro map.** Each square represents a date, the five parallel lines represent distinct public-event categories, and numbered terminals identify featured repositories.
 
-> **Project status: experimental / pre-alpha.** This is a reproducible offline visualisation prototype, not an official GitHub contribution graph or a completed public-data collector. The design is still under review.
+> **Project status: experimental / pre-alpha.** Offline rendering is reproducible; optional bounded public REST collection and a separate GitHub GraphQL calendar are implemented. Live workflow acceptance and visual sign-off remain pending. The design is still under review.
 
 ## Design gallery
 
@@ -214,3 +214,7 @@ All work should be reviewed and tested before claiming production readiness. **N
 Extracted as a standalone project from the Open Source Metro experiment in [GitHub Activity Studio](https://github.com/AdityaSreevatsaK/GitHub-Activity-Studio/tree/concept/open-source-metro). Obsolete alternate renderers and unrelated concepts were intentionally not copied.
 
 MIT licence. No release has been published and the current artwork is a design candidate, not the final visual identity.
+
+### Release validation
+
+The manual profile workflow requires GraphQL and shares the local CLI. Ordinary CI uses only mocked or synthetic inputs. Review the coverage manifest and both SVGs before publishing anything; no account snapshots or profile changes are made automatically. See [release checklist](docs/RELEASE_CHECKLIST.md).

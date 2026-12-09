@@ -2,7 +2,7 @@
 
 ## Intent and current stage
 
-Open Source Metro is a pure-Python **offline event visualisation engine**. It accepts a versioned, already normalised public-event snapshot and generates three standalone SVG assets. The repository intentionally contains **no GitHub authentication, live API client, database, hosted backend, runtime JavaScript, paid model, telemetry or automated profile-write integration**.
+Open Source Metro is a pure-Python offline rendering engine with optional bounded public GitHub REST collection and independent authenticated GraphQL calendar collection. Static SVGs require no network or JavaScript; the standalone Living Network HTML uses local JavaScript for replay. There is no database, hosted backend, telemetry or automated profile-write integration.
 
 The current implementation is a **pre-alpha renderer**. It was extracted from GitHub Activity Studio without importing the legacy map generators.
 
@@ -100,8 +100,8 @@ The CI workflow regenerates all three SVGs and compares bytes against \`assets/\
 
 ## Extension boundaries
 
-- **Future collector:** must be an independent adapter, not embedded in \`render()\`; require separate coverage/privacy/design approval. GitHub REST events are not equivalent to the complete contribution calendar.
-- **Future browser preview:** read-only, accessible, keyboard usable, reduced-motion aware and independent of remote services for the demo.
+- **Collector extensions:** must be an independent adapter, not embedded in \`render()\`; require separate coverage/privacy/design approval. GitHub REST events are not equivalent to the complete contribution calendar.
+- **Browser replay:** read-only, accessible, keyboard usable, reduced-motion aware and independent of remote services for the demo.
 - **Future additional layouts:** should retain the shared semantic model, deterministic SVG generation and readable calendar, with visual acceptance before major rearrangement.
 - **Future packaging:** no runtime dependency explosion; ensure Windows without WSL still works.
 
@@ -110,9 +110,9 @@ The CI workflow regenerates all three SVGs and compares bytes against \`assets/\
 - The current wide image is hard to interpret at narrow GitHub mobile widths.
 - Station choice and route representation are a design candidate, not final approval.
 - Only five repositories are featured. Richer multi-repository interaction is not yet implemented.
-- No live GitHub collector exists. Current public-event shape does **not** prove complete contribution totals.
+- Bounded REST collectors and independent GraphQL calendar collection exist. Neither proves complete private or unobserved activity; manual workflow validation is outstanding.
 - No screenshot-based, pixel-level visual regression system exists yet.
-- CI must be checked after GitHub accepts the workflow in the new repository.
+- Offline CI passed on the 18 November 2026 master baseline; validate each new commit separately.
 - Current static SVGs are intended for GitHub READMEs; animation is not required.
 
 
@@ -139,3 +139,5 @@ The CI workflow regenerates all three SVGs and compares bytes against \`assets/\
 ```
 
 The two layers are intentionally **not added together**. GraphQL day counts are GitHub profile-visible totals, which may include restricted anonymous activity according to public profile settings. REST public repository history provides verifiable repository/event IDs, but is incomplete. An unobserved REST event is not proof of a zero GitHub day. The official contribution-calendar adapter is in `contribution_calendar.py`, with a fixed GraphQL endpoint and strict validation. Snapshots without `_calendar` remain supported and will use source-ledger counts with an explicit partial-coverage label.
+
+The original Atlas uses five selected repositories and discloses omitted source events. Living Network, compact and mobile retain all eligible events within their displayed scope; GraphQL counts replace only the profile day squares, never route events. Unknown GraphQL dates are outlined and have no numeric count attribute. A returned zero is distinct.

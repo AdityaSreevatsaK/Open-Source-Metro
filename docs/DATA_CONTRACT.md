@@ -76,7 +76,7 @@ Non-authoritative metadata such as language/stars may be included in the input b
 - GitHub's public Events API, repository commit history, pull requests and contribution calendar can differ in visibility, counting rules, historical coverage and ownership. No current adapter has proven equivalence.
 - Inactive/blank cells mean **absent from the input**, not zero real activity.
 - The fixed 53-week period ends at \`generated_at\`; events after that exact instant or outside the displayed period must not be treated as observed.
-- Only five repositories are drawn as labelled routes, but the calendar uses every eligible in-window source event from **all supplied repositories**. No arbitrary 240-event cap or partial-day deletion is allowed. Events outside the requested time window and the actual number of observed days/weeks must be disclosed.
+- In Living Network and its profile layouts, only five repositories are drawn as labelled routes; the REST-only calendar uses every eligible in-window source event from **all supplied repositories**. The original Atlas is a separate five-repository view. No arbitrary 240-event cap or partial-day deletion is allowed. Events outside the requested time window and the actual number of observed days/weeks must be disclosed.
 - Only real safe public URLs can become clickable in a future interactive preview. The current static exports do not need links.
 
 ## Determinism and deduplication
@@ -91,9 +91,9 @@ No private repositories, user secrets, access tokens, email addresses from prote
 
 All strings in JSON are hostile until validated. XML escaping is necessary but insufficient unless invalid Unicode and control characters have also been rejected.
 
-## Future collector hand-off (not yet implemented)
+## Collector extension requirements
 
-A new source adapter must document: endpoint and GitHub API version, public-only scope, permissions, pagination and truncation, rate limits, timezones, deduplication identity, retry/backoff, ownership mapping, missing categories, cache policy, ETags/conditional requests, and what the resulting visual can and cannot accurately claim. Add these tests before introducing any network data path.
+A new source adapter must document: endpoint and GitHub API version, public-only scope, permissions, pagination and truncation, rate limits, timezones, deduplication identity, retry/backoff, ownership mapping, missing categories, cache policy, ETags/conditional requests, and what the resulting visual can and cannot accurately claim. Apply these requirements to changes to the existing REST and GraphQL adapters.
 
 
 ## Optional independent GitHub contribution-calendar layer (`_calendar`)
@@ -120,3 +120,9 @@ A real `source="github"` snapshot may include the additional top-level object:
 This is **not** an event row and cannot be reverse-engineered into individual commits, project milestones, merges or private-repository metadata. The daily counts are GitHub profile-visible contributions and may include anonymous restricted activity according to account settings. A day not returned by GraphQL is **not observed by this API query**. Never treat absent days as authenticated zeros.
 
 Validation: exact provider/type, matching username, distinct ISO calendar dates, non-negative integer counts, bounded dates and no duplicate entries. Render all supported daily squares from `_calendar` if provided; **do not add public repository `activity` counts** into these GitHub totals. Routes always use only the independent `activity` ledger. Keep both provenance classes in the SVG and export summary. A `source="demo"` fixture is forbidden from carrying an official `_calendar`.
+
+### Export and coverage extensions
+
+The optional `_coverage` manifest records scope, configured limits, actual page counts, retries, repository-discovery exclusions and per-repository mapped events, skipped event candidates and first/last observations. `_selection` records the featured subset and omitted counts. The profile pack exports documented fields only; arbitrary additional fields are discarded. This is not a general-purpose secret scanner. Treat imported snapshots as untrusted and review every public artefact.
+
+GraphQL counts must reconcile with the returned aggregate. When recorded, UTC query bounds must be ordered and returned dates must fall within them. A missing day has `data-calendar-status="unknown"` and no `data-count`; a returned day has `data-calendar-status="reported"` and its exact count. The outlined unknown state is distinct from a filled zero state.

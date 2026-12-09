@@ -64,7 +64,7 @@ Do not migrate the old \`calendar_metro.py\`, \`metro.py\`, old browser prototyp
 - The fixture-only illustration must remain an exact, non-augmented rendering of the supplied sample.
 - Source input is untrusted. Escape displayed text, validate and strictly bound IDs, repository metadata and counts; reject conflicting duplicate IDs and invalid Unicode.
 - No private data, secrets, tokens or authorisation headers in SVGs, logs, tests, docs or CI outputs.
-- If coverage is incomplete, state that explicitly both in output and documentation. A future GitHub collector is a separate, reviewed workstream, not a shortcut.
+- If coverage is incomplete, state that explicitly both in output and documentation. Live REST collectors and the independent GraphQL adapter are separate from the offline renderer; changes require privacy and provenance review.
 
 ## 6. Visual and accessibility requirements
 
@@ -74,7 +74,7 @@ Do not migrate the old \`calendar_metro.py\`, \`metro.py\`, old browser prototyp
 
 Treat the current Metro Atlas as a **design candidate**, not a design approval. The user described earlier iterations as confusing and lacklustre. Improve composition, typography, station meaning, rhythm and mobile readability. Avoid superficial colour-only changes.
 
-Static SVG is the canonical GitHub README asset. A future interactive browser layer must be additive, keyboard usable, readable with assistive technology and respect reduced-motion. Provide a faithful light and dark direction with reasonable contrast. Avoid real transit company branding.
+Static SVG is the canonical GitHub README asset. The existing interactive browser layer must remain additive, keyboard usable, readable with assistive technology and respect reduced-motion. Provide a faithful light and dark direction with reasonable contrast. Avoid real transit company branding.
 
 ## 7. Agent operating procedure
 
@@ -124,14 +124,14 @@ Agents must not race on the same files or independently build conflicting collec
 
 ## 10. Product truths that must survive future refactors
 
-The project is **not** an official GitHub chart replacement, complete GitHub contributions API, live collector, real-user metrics report or released production tool. It is an open-source-bound, tested, **offline** graphic prototype with truthful fixture data and clearly labelled illustration-only variants.
+The project is not a complete contribution-history API or released production tool. It includes deterministic offline renderers, bounded public REST collectors and an independent GraphQL profile calendar. Keep these datasets separate.
 
 **Optimise for intelligibility before spectacle.**
 
 
-## Experimental branch: Living Network
+## Living Network (merged, design candidate)
 
-When working on `design/living-network-v1`, read [docs/LIVING_NETWORK_EXPERIMENT.md](docs/LIVING_NETWORK_EXPERIMENT.md) first. For the new compact GitHub profile edition, also read [docs/COMPACT_LIVING_NETWORK.md](docs/COMPACT_LIVING_NETWORK.md). This branch explores repository-specific routes, real milestone stations and a source-backed chronological browser replay. Do not merge its renderer into the current baseline or claim actual GitHub contributions without explicit owner approval. All synthetic events are visibly labelled, and the existing static generator stays untouched.
+For Living Network work, read [docs/LIVING_NETWORK_EXPERIMENT.md](docs/LIVING_NETWORK_EXPERIMENT.md) first. For the new compact GitHub profile edition, also read [docs/COMPACT_LIVING_NETWORK.md](docs/COMPACT_LIVING_NETWORK.md). This merged renderer supports repository-specific routes, real milestone stations and a source-backed chronological browser replay. Do not merge its renderer into the current baseline or claim actual GitHub contributions without explicit owner approval. All synthetic events are visibly labelled, and the existing static generator stays untouched.
 
 ### Compact edition: agent-specific cautions
 
@@ -193,3 +193,7 @@ When working on `design/living-network-v1`, read [docs/LIVING_NETWORK_EXPERIMENT
 - GitHub Actions uses an ephemeral read-only repository token for the public profile calendar, with fixed GraphQL endpoint and no log, SVG or snapshot token storage.
 - A date omitted by the GraphQL response is **unqueried**, not necessarily a verified zero. Do not confuse GitHub day counts with source-event coverage or imply an official collection is guaranteed complete for invisible/private work.
 - Local `--input` must remain offline, deterministic and token-free. Every validation/error path needs mock-based tests. Do not persist real-account generated previews into this repository by default.
+
+## Release hardening rules
+
+Use the shared profile CLI for manual workflow orchestration. Reject HTTP redirects; use only bounded rate-limit retries. Do not treat missing GraphQL dates as zero: outline unknown dates, omit their numeric count attribute and retain independent REST event counts. Reject inconsistent totals and query windows. Export only documented snapshot fields; still review input and artefacts for sensitive content. The legacy Atlas selects five repositories; the Living Network family includes all collected in-window events in its source-only calendar. No manual public-account dispatch or release without owner approval.

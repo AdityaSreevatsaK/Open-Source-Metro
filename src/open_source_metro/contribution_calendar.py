@@ -11,7 +11,8 @@ from datetime import date, datetime, timedelta, timezone
 import json
 import os
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from .http_safety import no_redirect_open
 
 from .public_events import username_valid
 
@@ -71,6 +72,8 @@ def parse_calendar(value: object, username: str) -> dict:
             days.append({"date": stamp, "count": count})
     if len(days) > MAX_DAYS:
         raise ValueError("Contribution calendar exceeds expected date range")
+    if sum(day["count"] for day in days) != total:
+        raise ValueError("GitHub calendar daily counts do not reconcile with total")
     days.sort(key=lambda d: d["date"])
     return {
         "provider": "github-graphql",
@@ -118,7 +121,7 @@ def fetch_contribution_calendar(username: str, *, generated_at: datetime | None 
         method="POST",
     )
     try:
-        with (opener or urlopen)(request, timeout=20) as response:
+        with (opener or no_redirect_open)(request, timeout=20) as response:
             raw = response.read(MAX_BYTES + 1)
     except (HTTPError, URLError, TimeoutError, OSError):
         raise RuntimeError("GitHub GraphQL contribution-calendar request failed") from None
@@ -133,6 +136,7 @@ def fetch_contribution_calendar(username: str, *, generated_at: datetime | None 
     result = parse_calendar(decoded, username)
     result["window_from"] = begin.isoformat().replace("+00:00", "Z")
     result["window_to"] = now.isoformat().replace("+00:00", "Z")
+    validate_window(result, [date.fromisoformat(day["date"]) for day in result["days"]])
     return result
 
 
@@ -150,6 +154,19 @@ def contribution_intensity(units: int, positive_counts: list[int]) -> int:
     from bisect import bisect_right
     rank = bisect_right(positive_counts, units)
     return max(1, min(4, (rank * 4 + len(positive_counts) - 1) // len(positive_counts)))
+
+
+def validate_window(value: dict, days) -> None:
+    """Check date-only coverage against UTC query bounds, when supplied."""
+    from .validation import utc_timestamp
+    start, end = value.get("window_from"), value.get("window_to")
+    if start is None and end is None:
+        return
+    first, last = utc_timestamp(start), utc_timestamp(end)
+    if first > last or last - first > timedelta(days=366):
+        raise ValueError("Invalid GitHub calendar query window")
+    if any(not first.date() <= day <= last.date() for day in days):
+        raise ValueError("Calendar date outside its recorded query window")
 
 
 def normalise_calendar_for_snapshot(raw: dict, snapshot: dict) -> dict[date, int] | None:
@@ -189,4 +206,9 @@ def normalise_calendar_for_snapshot(raw: dict, snapshot: dict) -> dict[date, int
         if day.isoformat() != stamp or day in result:
             raise ValueError("Duplicate or noncanonical calendar date")
         result[day] = amount
+    if sum(result.values()) != total:
+        raise ValueError("Calendar daily counts do not reconcile with total")
+    validate_window(value, result)
+    if snapshot.get("generated") is not None and any(day > snapshot["generated"].date() for day in result):
+        raise ValueError("Calendar day is after snapshot generation")
     return result

@@ -137,16 +137,16 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(len(dots),10)
         self.assertEqual({e.get('data-kind') for e in dots}, {row['kind'] for row in normalized['activity']})
 
-    def test_event_limit_excludes_entire_boundary_day(self):
+    def test_dense_source_keeps_all_observed_days(self):
         data=raw()
         data['activity']=[{'id':f'event-{i:03d}', 'repo_full_name':'sample-dev/aurora',
                            'kind':'commit', 'count':1,
                            'occurred_at':f'2026-10-{1 if i<120 else 2:02d}T{i//60:02d}:{i%60:02d}:00Z'}
                           for i in range(270)]
         svg=render(data)
-        self.assertIn('150 EVENTS',svg)
-        self.assertIn('120 SOURCE EVENTS NOT SHOWN',svg)
-        self.assertNotIn('data-date="2026-10-01"',svg)
+        self.assertIn('270 EVENTS',svg)
+        self.assertNotIn('SOURCE EVENTS NOT SHOWN',svg)
+        self.assertIn('data-date="2026-10-01"',svg)
 
     def test_exports_match_local_renderer(self):
         with tempfile.TemporaryDirectory() as temp:

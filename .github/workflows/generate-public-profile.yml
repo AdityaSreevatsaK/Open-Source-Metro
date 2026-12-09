@@ -72,35 +72,24 @@ jobs:
           INPUT_PAGES: ${{ inputs.pages }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          from pathlib import Path
           import os
-          from open_source_metro.year_history import collect_year
-          from open_source_metro.profile_cli import export_profile
+          from open_source_metro.profile_cli import main
 
-          username = os.environ["INPUT_USERNAME"]
-          repo_text = os.environ.get("INPUT_REPOS", "").strip()
-          featured_text = os.environ.get("INPUT_FEATURED", "").strip()
-          repo_names = [x.strip() for x in repo_text.split(",")] if repo_text else None
-          featured_names = [x.strip() for x in featured_text.split(",")] if featured_text else None
-
-          data = collect_year(
-              username,
-              repos=repo_names,
-              days=int(os.environ["INPUT_DAYS"]),
-              max_repos=int(os.environ["INPUT_MAX_REPOS"]),
-              pages=int(os.environ["INPUT_PAGES"]),
-          )
-          from datetime import datetime
-          from open_source_metro.contribution_calendar import fetch_contribution_calendar
-          generated = datetime.fromisoformat(data["generated_at"].replace("Z", "+00:00"))
-          data["_calendar"] = fetch_contribution_calendar(username, generated_at=generated)
-          results = export_profile(
-              data, Path("generated-profile"),
-              layout=os.environ["INPUT_LAYOUT"], theme=os.environ["INPUT_THEME"],
-              featured=featured_names,
-          )
-          print("Generated", len(results), "local profile files")
-          print("Incomplete public snapshot, not official GitHub contribution totals")
+          args = [
+              "--username", os.environ["INPUT_USERNAME"],
+              "--output", "generated-profile",
+              "--layout", os.environ["INPUT_LAYOUT"],
+              "--theme", os.environ["INPUT_THEME"],
+              "--days", os.environ["INPUT_DAYS"],
+              "--max-repos", os.environ["INPUT_MAX_REPOS"],
+              "--pages", os.environ["INPUT_PAGES"],
+              "--require-calendar",
+          ]
+          for flag, key in (("--repos", "INPUT_REPOS"), ("--featured", "INPUT_FEATURED")):
+              value = os.environ.get(key, "").strip()
+              if value:
+                  args.extend([flag, value])
+          main(args)
       - name: Upload generated SVGs and coverage record
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

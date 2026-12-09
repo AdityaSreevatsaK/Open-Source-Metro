@@ -108,7 +108,7 @@ def render_mobile(raw: dict, *, theme: str = "midnight") -> str:
                          if official is not None else sorted(p["by_day"]))
         range_label = (f"OBSERVED {len(observed_days)} DAYS · "
                        f"{observed_days[0]:%d %b}–{observed_days[-1]:%d %b %Y}"
-                       if observed_days else "NO VISIBLE CONTRIBUTIONS IN THIS WINDOW")
+                       if observed_days else "NO POSITIVE COUNTS RETURNED")
     elif not demo:
         range_label = "NO SOURCE EVENTS OBSERVED IN THIS WINDOW"
     else:
@@ -119,7 +119,7 @@ def render_mobile(raw: dict, *, theme: str = "midnight") -> str:
     items = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-labelledby="mobile-title mobile-desc">',
         f'<title id="mobile-title">Open Source Metro mobile / {provenance}</title>',
-        ('<desc id="mobile-desc">The most recent sixteen-week portrait uses GitHub profile-visible contribution counts for daily squares. Repository routes use a separate, incomplete public event ledger; these counts are not a per-project breakdown and may include anonymous restricted contributions depending on profile privacy settings.</desc>'
+        ('<desc id="mobile-desc">The most recent sixteen-week portrait uses GitHub profile-visible contribution counts for daily squares. Repository routes use a separate, incomplete public event ledger; these counts are not a per-project breakdown and may include anonymous restricted contributions depending on profile privacy settings. Outlined squares are unknown dates; filled blank squares are returned zeros.</desc>'
          if official is not None else
          '<desc id="mobile-desc">A dedicated portrait view of the most recent sixteen Sunday-to-Saturday weeks. Date squares show observed source-event units; each line is one active repository, with stops only on observed weeks. Ring stations denote merged pull requests and diamond stations denote releases. The rail between stops is schematic, not continuous activity. Blank means unobserved, not zero GitHub contributions. This is not the official GitHub contributions chart.</desc>'),
         '<defs><style><![CDATA[',
@@ -166,7 +166,12 @@ def render_mobile(raw: dict, *, theme: str = "midnight") -> str:
                    f"{d.isoformat()}: {len(records)} observed events, {units} units" if records
                    else f"{d.isoformat()}: not observed in supplied snapshot")
         src_count = (f' data-source-count="{len(records)}"' if official is not None else '')
-        items.append(f'<rect class="mobile-day" data-date="{d.isoformat()}" data-week="{week}" data-count="{units if official is not None else len(records)}"{src_count} x="{x:.2f}" y="{y:.2f}" width="{CELL}" height="{CELL}" rx="3" fill="{fill}"><title>{_esc(message)}</title></rect>')
+        unknown = official is not None and d not in official
+        count_attribute = ' data-calendar-status="unknown"' if unknown else f' data-count="{units if official is not None else len(records)}"' + (' data-calendar-status="reported"' if official is not None else '')
+        unknown_style = f' stroke="{c["muted"]}" stroke-width="1" stroke-dasharray="2 2"' if unknown else ''
+        if unknown:
+            fill = "none"
+        items.append(f'<rect class="mobile-day" data-date="{d.isoformat()}" data-week="{week}"{count_attribute}{src_count} x="{x:.2f}" y="{y:.2f}" width="{CELL}" height="{CELL}" rx="3" fill="{fill}"{unknown_style}><title>{_esc(message)}</title></rect>')
     items.extend([
         f'<g fill="{c["muted"]}">{_txt(42,311,range_label,"small")}</g>',
         f'<rect x="28" y="336" width="404" height="346" rx="14" fill="{c["surface"]}" stroke="{c["rule"]}"/>',
@@ -213,7 +218,7 @@ def render_mobile(raw: dict, *, theme: str = "midnight") -> str:
         f'<rect x="28" y="696" width="404" height="80" rx="12" fill="{c["surface"]}" stroke="{c["rule"]}"/>',
         f'<g fill="{c["text"]}">{_txt(43,717,summary,"tag")}</g>',
         f'<g fill="{c["muted"]}">{_txt(43,736,scope,"small")}',
-        _txt(43,752,"BLANK IS NOT PROOF OF ZERO CONTRIBUTIONS","small"),
+        _txt(43,752,"OUTLINED = UNKNOWN · FILLED BLANK = ZERO" if official is not None else "BLANK IS NOT PROOF OF ZERO CONTRIBUTIONS","small"),
         _txt(43,767,f"EXCLUDED {p['omitted_repos']} REPOS · {p['omitted_events']} EVENTS","small"),'</g>',
         '</svg>',
     ])

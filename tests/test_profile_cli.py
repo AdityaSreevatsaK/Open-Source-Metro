@@ -104,6 +104,24 @@ class ProfileExportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 export_profile(raw,Path(out),theme="rainbow")
 
+    def test_export_drops_undocumented_snapshot_fields(self):
+        raw = fixture()
+        raw["unexpected_metadata"] = "not-for-export"
+        raw["user"]["extra"] = "not-for-export"
+        raw["repositories"][0]["extra"] = "not-for-export"
+        raw["activity"][0]["extra"] = "not-for-export"
+        with TemporaryDirectory() as tmp:
+            export_profile(raw, Path(tmp))
+            self.assertNotIn("not-for-export", (Path(tmp) / "source-snapshot.json").read_text(encoding="utf-8"))
+
+    def test_invalid_featured_precedes_network(self):
+        from unittest.mock import patch
+        from open_source_metro.profile_cli import main
+        with patch("open_source_metro.profile_cli.collect_year") as collector:
+            with self.assertRaises(SystemExit):
+                main(["--username", "sample-dev", "--featured", "invalid"])
+            collector.assert_not_called()
+
     def test_export_preserves_coverage_and_selection_manifest(self):
         raw=fixture()
         raw["source"]="github"

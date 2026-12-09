@@ -2,7 +2,7 @@
 
 ## Status
 
-Open Source Metro is a **pre-alpha local SVG renderer**. It currently has no hosted service, no GitHub account integration, no live API collector and no private-data access. That reduces operational exposure but does not remove risks in untrusted JSON or generated SVG.
+Open Source Metro is a pre-alpha offline renderer with optional bounded public REST collection and a separate authenticated GraphQL profile calendar. It has no hosted service or automatic profile-write integration. That reduces operational exposure but does not remove risks in untrusted JSON or generated SVG.
 
 ## Responsible reporting
 
@@ -34,9 +34,13 @@ Current defensive measures:
 
 1. Never paste access tokens into JSON snapshots, environment-independent examples or generated SVGs.
 2. Keep any future \`GITHUB_TOKEN\` read-only, optional and local to the user's environment.
-3. Default a future collector to **public data only** and document coverage gaps.
+3. Keep existing collectors public-only, document coverage gaps and never attribute anonymous restricted calendar counts to repositories.
 4. Review dependencies before adding them. Baseline runtime is standard library.
 5. Run all tests and SVG reproducibility comparison before a change reaches default branch.
 6. If a vulnerability is found, stop publication and document which versions or outputs are affected.
 
 See [Data contract](docs/DATA_CONTRACT.md), [Architecture](docs/ARCHITECTURE.md) and [Release checklist](docs/RELEASE_CHECKLIST.md) for further guidance.
+
+## Collection and export boundaries
+
+Default transports reject HTTP redirects, including same-host redirects, to avoid forwarding credentials. Collection fails explicitly on access restrictions; short provider-specified rate-limit waits are bounded. Generated profile packs allowlist documented fields but cannot guarantee that user-supplied values contain no secrets. Public Actions artefacts are reviewable and expire after seven days; do not dispatch with unapproved account scope. Inline replay data uses script-safe JSON escaping for both events and repository names. Live provider behaviour and full browser testing remain release gates.

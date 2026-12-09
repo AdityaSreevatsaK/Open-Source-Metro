@@ -30,7 +30,7 @@ Collect from **explicit public repositories**, including repositories belonging 
 py -3 -m open_source_metro.year_history AdityaSreevatsaK --repos "AdityaSreevatsaK/Open-Source-Metro,AdityaSreevatsaK/GitHub-Activity-Studio" --output output/year-selected.json
 \`\`\`
 
-Open \`output/year-public.json\`, especially \`_coverage\`, before claiming any contribution totals. The collector does not access private repositories by default or save a GitHub access token.
+Open \`output/year-public.json\`, especially \`_coverage\`, before claiming any contribution totals. The collector rejects explicitly selected private repositories and excludes private discoveries or save a GitHub access token.
 
 ### Complete self-service profile export
 
@@ -120,12 +120,12 @@ The repository remains public, and the collector may only include source rows wh
 
 ### Future extension, not yet implemented
 
-A more complete collector would need additional coverage of public organisation repositories, forks, default-branch changes, authored PRs across external repositories, and authenticated GraphQL contributions collection. Each source must be independently verified with limits, costs, rate handling and privacy controls before it becomes part of the published source contract.
+A more complete collector would need additional coverage of public organisation repositories, forks, default-branch changes, authored PRs across external repositories, and broader verified public event discovery. The independent GraphQL profile calendar is already implemented. Each source must be independently verified with limits, costs, rate handling and privacy controls before it becomes part of the published source contract.
 
 
 ## No-code workflow: GitHub Actions (manual, opt-in)
 
-A one-off self-service workflow is installed at [Generate public Metro profile](../.github/workflows/generate-public-profile.yml). After this feature merges into the default branch:
+A one-off self-service workflow is installed at [Generate public Metro profile](../.github/workflows/generate-public-profile.yml). The workflow is installed on the default branch; live end-to-end acceptance remains pending:
 
 1. Open the repository's **Actions** tab.
 2. Select **Generate public Metro profile (manual)**.
@@ -170,3 +170,7 @@ The primary public profile workflow now queries GitHub's `User.contributionsColl
 **Interpretation:** The calendar is a GitHub-sourced daily summary. Metro routes indicate public events with verifiable repository links. An empty calendar square returned with count 0 is a GitHub-reported zero for the queried profile; a date not returned by the API is unknown. A blank route does not imply no contributions. The calendar's reported aggregate may not exactly equal the displayed 53-week cell sum because queries have specified time boundaries.
 
 **API:** [GraphQL users / ContributionsCollection / ContributionCalendar](https://docs.github.com/en/graphql/reference/users). Tests must mock the HTTP transport and validate the API response independently; no live GitHub requests belong in ordinary test CI.
+
+### Reliability and validation
+
+The REST collector has a 600-second collection budget, 12-second per-request timeout and at most one retry when GitHub supplies a positive integer `Retry-After` of at most five seconds. Other access or rate-limit failures remain explicit errors. All default HTTP transports reject redirects. The manifest records actual pages, retry count, selection exclusions and observed date bounds. The manual Action calls the same CLI with `--require-calendar`; the GraphQL calendar retains its separate 365-day query window regardless of REST `--days`. The returned aggregate must reconcile with the returned daily counts, which need not equal the displayed window sum. Unknown dates are outlined, not numeric zeros. A controlled, approved account run is required to verify the live provider response and the final artefact.
