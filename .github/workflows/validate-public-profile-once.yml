@@ -1,0 +1,62 @@
+# Owner-authorised, branch-scoped one-time live validation; never merge to master.
+name: Validate public Metro profile (one-time)
+on:
+  push:
+    branches: [validation/public-profile-2026-12-09]
+    paths: ['.github/workflows/validate-public-profile-once.yml']
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    name: Collect and generate reviewable public Metro files
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 'd8034aee24eaca7bad706ef4601f21bf2f99c0c7'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Install offline renderer
+        run: python -m pip install -e .
+      - name: Fetch bounded public source and generate SVGs
+        shell: python
+        env:
+          INPUT_USERNAME: "AdityaSreevatsaK"
+          INPUT_REPOS: "AdityaSreevatsaK/Open-Source-Metro"
+          INPUT_FEATURED: ""
+          INPUT_LAYOUT: "both"
+          INPUT_THEME: "midnight"
+          INPUT_DAYS: "365"
+          INPUT_MAX_REPOS: "1"
+          INPUT_PAGES: "2"
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          import os
+          from open_source_metro.profile_cli import main
+
+          args = [
+              "--username", os.environ["INPUT_USERNAME"],
+              "--output", "generated-profile",
+              "--layout", os.environ["INPUT_LAYOUT"],
+              "--theme", os.environ["INPUT_THEME"],
+              "--days", os.environ["INPUT_DAYS"],
+              "--max-repos", os.environ["INPUT_MAX_REPOS"],
+              "--pages", os.environ["INPUT_PAGES"],
+              "--require-calendar",
+          ]
+          for flag, key in (("--repos", "INPUT_REPOS"), ("--featured", "INPUT_FEATURED")):
+              value = os.environ.get(key, "").strip()
+              if value:
+                  args.extend([flag, value])
+          main(args)
+      - name: Upload generated SVGs and coverage record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: open-source-metro-public-profile
+          path: generated-profile/
+          if-no-files-found: error
+          retention-days: 7
