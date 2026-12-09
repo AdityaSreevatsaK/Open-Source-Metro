@@ -15,7 +15,8 @@ import json
 from pathlib import Path
 import re
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from .http_safety import no_redirect_open
 
 from .validation import normalise, safe_label, safe_url, utc_timestamp
 
@@ -46,7 +47,7 @@ def fetch_public_events(username: str, *, pages: int = MAX_PAGES,
         raise ValueError("pages must be between 1 and 3")
     if type(per_page) is not int or not 1 <= per_page <= 100:
         raise ValueError("per_page must be between 1 and 100")
-    transport = opener or urlopen
+    transport = opener or no_redirect_open
     result: list[dict] = []
     seen: set[str] = set()
     for page in range(1, pages + 1):

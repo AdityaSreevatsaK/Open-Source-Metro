@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .compact_profile import render_compact
 from .mobile_profile import render_mobile
-from .validation import normalise
+from .validation import normalise, safe_url
 from .contribution_calendar import fetch_contribution_calendar, normalise_calendar_for_snapshot
 from .year_history import collect_year, repository_valid
 
@@ -43,6 +43,44 @@ def select_repositories(snapshot: dict, featured: list[str] | None) -> dict:
     return selected
 
 
+def exportable_snapshot(data: dict) -> dict:
+    """Discard undocumented extension fields rather than exporting raw input."""
+    def pick(row, keys):
+        return {key: row[key] for key in keys if key in row}
+    result = pick(data, ("schema_version", "source", "generated_at"))
+    result["user"] = pick(data["user"], ("login", "url"))
+    result["repositories"] = [pick(row, ("full_name", "name", "url")) for row in data["repositories"]]
+    result["activity"] = [pick(row, ("id", "kind", "repo_full_name", "occurred_at", "count", "url")) for row in data["activity"]]
+    for row in [result["user"], *result["repositories"], *result["activity"]]:
+        if "url" in row:
+            row["url"] = safe_url(row["url"])
+    calendar = data.get("_calendar")
+    if isinstance(calendar, dict):
+        result["_calendar"] = pick(calendar, ("provider", "kind", "username", "total_contributions", "window_from", "window_to", "scope_note"))
+        result["_calendar"]["days"] = [pick(day, ("date", "count")) for day in calendar["days"]]
+    selection = data.get("_selection")
+    if isinstance(selection, dict):
+        result["_selection"] = pick(selection, ("featured_repositories", "omitted_repositories", "omitted_events"))
+    coverage = data.get("_coverage")
+    if isinstance(coverage, dict):
+        result["_coverage"] = pick(coverage, (
+            "collector", "source", "window", "window_start", "window_end", "days_requested",
+            "complete_contribution_history", "public_repositories_only", "selection",
+            "included_repositories", "repository_discovery_possibly_truncated", "requests",
+            "retries", "repository_discovery_pages", "discovery_exclusions", "include_forks",
+            "pages_per_endpoint_maximum", "possible_history_truncation", "limitations",
+            "api_events_supplied", "mapped_events", "skipped_by_reason", "pages_fetched",
+            "possibly_truncated", "notes"))
+        if isinstance(coverage.get("per_repository"), dict):
+            result["_coverage"]["per_repository"] = {
+                name: pick(row, ("fetched", "pages_fetched", "possibly_truncated",
+                                 "default_branch_only_commits", "mapped", "skipped_event_candidates",
+                                 "first_observed_at", "last_observed_at"))
+                for name, row in coverage["per_repository"].items()
+                if repository_valid(name) and isinstance(row, dict)}
+    return result
+
+
 def export_profile(snapshot: dict, output: Path, *, layout: str = "both",
                    theme: str = "midnight", featured: list[str] | None = None) -> list[Path]:
     """Generate static SVGs and honest embed instructions, without online access."""
@@ -66,7 +104,7 @@ def export_profile(snapshot: dict, output: Path, *, layout: str = "both",
         svg_files.append(path)
         produced.append(path)
     snapshot_path = output / "source-snapshot.json"
-    snapshot_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+    snapshot_path.write_text(json.dumps(exportable_snapshot(data), indent=2, ensure_ascii=False) + "\n",
                              encoding="utf-8")
     produced.append(snapshot_path)
     status = ("Synthetic demonstration data" if data["source"] == "demo"
@@ -130,7 +168,7 @@ def export_profile(snapshot: dict, output: Path, *, layout: str = "both",
     return produced
 
 
-def main() -> None:
+def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description="Create a source-backed Open Source Metro profile pack")
     sources = parser.add_mutually_exclusive_group(required=True)
     sources.add_argument("--username", help="Collect public history for this GitHub account")
@@ -144,7 +182,13 @@ def main() -> None:
     parser.add_argument("--include-forks", action="store_true")
     parser.add_argument("--layout", choices=("compact", "mobile", "both"), default="both")
     parser.add_argument("--theme", choices=("midnight", "paper"), default="midnight")
-    args = parser.parse_args()
+    parser.add_argument("--require-calendar", action="store_true", help="Fail without GraphQL credentials (live only)")
+    args = parser.parse_args(argv)
+    featured = ([name.strip() for name in args.featured.split(",")] if args.featured is not None else None)
+    if featured is not None and (not 1 <= len(featured) <= 5 or any(not repository_valid(name) for name in featured) or len({name.casefold() for name in featured}) != len(featured)):
+        parser.error("--featured must contain one to five unique repository names")
+    if args.require_calendar and (args.input or not os.getenv("GITHUB_TOKEN")):
+        parser.error("--require-calendar requires --username and GITHUB_TOKEN")
     if args.input:
         if args.repos or args.include_forks:
             parser.error("--repos and --include-forks require --username")
@@ -161,8 +205,6 @@ def main() -> None:
             data["_calendar"] = fetch_contribution_calendar(args.username, generated_at=recorded)
         else:
             print("NOTE: No GITHUB_TOKEN: calendar shows only sampled public repository events.")
-    featured = ([name.strip() for name in args.featured.split(",")]
-                if args.featured is not None else None)
     files = export_profile(data, args.output, layout=args.layout,
                            theme=args.theme, featured=featured)
     for file in files:

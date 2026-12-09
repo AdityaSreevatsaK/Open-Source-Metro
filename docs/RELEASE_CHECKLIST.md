@@ -35,7 +35,7 @@
 - [ ] Event kinds and counts are not falsely described as complete contribution totals.
 - [ ] Source coverage, omitted events, repository limits and rate-limiting documented.
 - [ ] No secrets, private user activity, owner contact data or unapproved API tokens in any commit or generated artefact.
-- [ ] Public-data collector, if added, separately threat-modelled and reviewed.
+- [ ] Public-data collectors and authenticated GraphQL adapter separately threat-modelled and reviewed.
 
 ## Open-source engineering
 
@@ -56,9 +56,9 @@
 | --- | --- |
 | Current intended status | Experimental / pre-alpha |
 | Current version field | \`0.1.0.dev0\` |
-| Automated baseline | 23 locally passing tests at migration time |
-| Current source input | Synthetic v1 fixture |
-| GitHub data collector | Not implemented |
+| Automated baseline | Windows/Linux Python 3.11/3.12 CI passed on 7b2fc70 (18 Nov 2026); verify new PR separately |
+| Current source input | Synthetic v1 fixture, optional bounded public REST and independent GraphQL calendar |
+| GitHub data collector | Implemented; manual end-to-end validation pending |
 | Public GitHub profile integration | Not installed |
 | Owner design approval | Not yet given |
 | Stable public release | Not authorised |
@@ -73,3 +73,12 @@
 - [ ] Ensure missing query days are explicitly unknown, not displayed as authoritative zeros.
 - [ ] Confirm GitHub calendar is never combined arithmetically with public event-ledger counts.
 - [ ] Verify the fallback when no token is available is clearly labelled incomplete rather than presented as GitHub's contribution calendar.
+
+## Manual workflow acceptance
+
+- [ ] Explicit owner approval for public account and repository scope; no private repository identifiers or credentials.
+- [ ] Successful dispatch of the reviewed commit; inspect source JSON, coverage, README snippet and both SVG layouts.
+- [ ] Independently reconcile returned calendar days and aggregate; independently sample public route events against source URLs.
+- [ ] Confirm unknown dates are outlined, zero dates are returned zeros, and REST counts are never added to GraphQL totals.
+- [ ] Review both themes at desktop and 320–420 px widths; verify keyboard replay, reduced motion, and image proxy behaviour.
+- [ ] No real-account artefacts committed, no profile changes and no release until explicitly approved.

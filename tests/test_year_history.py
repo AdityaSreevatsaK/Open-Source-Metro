@@ -144,6 +144,30 @@ class YearHistoryTests(unittest.TestCase):
         self.assertTrue(snapshot["_coverage"]["possible_history_truncation"])
         self.assertIn("commits",snapshot["_coverage"]["per_repository"]["demo-dev/aurora"]["possibly_truncated"])
 
+    def test_short_retry_after_is_bounded(self):
+        from unittest.mock import patch
+        attempts = []
+        def transport(request, timeout):
+            attempts.append(request)
+            if len(attempts) == 1:
+                raise HTTPError(request.full_url, 429, "rate", {"Retry-After": "1"}, None)
+            return Response([])
+        api = PublicGitHub(opener=transport)
+        with patch("open_source_metro.year_history.time.sleep") as sleep:
+            self.assertEqual(api.get("/users/demo-dev/repos"), [])
+            sleep.assert_called_once_with(1)
+        self.assertEqual(api.requests, 2)
+        self.assertEqual(api.retries, 1)
+
+    def test_coverage_records_actual_pages_and_exclusions(self):
+        snap = collect_year("demo-dev", generated_at=AT, client=PublicGitHub(opener=FakeAPI()))
+        coverage = snap["_coverage"]
+        self.assertGreaterEqual(coverage["repository_discovery_pages"], 1)
+        self.assertIn("discovery_exclusions", coverage)
+        for entry in coverage["per_repository"].values():
+            self.assertEqual(set(entry["pages_fetched"]), {"commits", "pulls", "issues", "releases"})
+            self.assertIn("first_observed_at", entry)
+
     def test_empty_or_invalid_repositories_are_not_fetched(self):
         fake = FakeAPI(overrides={"/users/demo-dev/repos":[]})
         snapshot = collect_year("demo-dev", generated_at=AT,

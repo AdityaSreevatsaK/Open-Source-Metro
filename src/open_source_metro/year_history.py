@@ -15,9 +15,11 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from .http_safety import no_redirect_open
 
 from .public_events import API_BASE, API_VERSION, username_valid
 from .validation import normalise, safe_url
@@ -60,10 +62,13 @@ class PublicGitHub:
     """Read-only fixed-host client with bounded pages, responses and timeouts."""
 
     def __init__(self, *, opener=None, token: str | None = None, timeout: int = 12):
-        self.opener = opener or urlopen
+        self.opener = opener or no_redirect_open
         self.token = token
         self.timeout = timeout
         self.requests = 0
+        self.page_counts = {}
+        self.retries = 0
+        self.deadline = time.monotonic() + 600
 
     def get(self, path: str, query: dict | None = None, *, allow_empty: bool = False):
         if not path.startswith("/") or ".." in path or any(c in path for c in ("?", "#", "\\", "\n", "\r")):
@@ -79,18 +84,28 @@ class PublicGitHub:
         if self.token:
             headers["Authorization"] = "Bearer " + self.token
         request = Request(url, headers=headers)
-        self.requests += 1
-        try:
-            with self.opener(request, timeout=self.timeout) as response:
-                payload = response.read(MAX_REQUEST_BYTES + 1)
-        except HTTPError as exc:
-            if allow_empty and exc.code == 409:
-                return []
-            if exc.code in (403, 429):
-                raise RuntimeError("GitHub rate limit or access restriction. Try a read-only GITHUB_TOKEN.") from None
-            raise RuntimeError("GitHub public API returned HTTP " + str(exc.code)) from None
-        except (URLError, HTTPException, TimeoutError, OSError):
-            raise RuntimeError("Unable to retrieve public GitHub API data") from None
+        for attempt in range(2):
+            remaining = self.deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError("Public history collection exceeded its time budget")
+            self.requests += 1
+            try:
+                with self.opener(request, timeout=min(self.timeout, remaining)) as response:
+                    payload = response.read(MAX_REQUEST_BYTES + 1)
+                break
+            except HTTPError as exc:
+                if allow_empty and exc.code == 409:
+                    return []
+                if exc.code in (403, 429):
+                    delay = (exc.headers or {}).get("Retry-After", "")
+                    if attempt == 0 and delay.isascii() and delay.isdecimal() and 0 < int(delay) <= 5 and remaining > int(delay):
+                        self.retries += 1
+                        time.sleep(int(delay))
+                        continue
+                    raise RuntimeError("GitHub rate limit or access restriction. Try a read-only GITHUB_TOKEN or a smaller scope.") from None
+                raise RuntimeError("GitHub public API returned HTTP " + str(exc.code)) from None
+            except (URLError, HTTPException, TimeoutError, OSError):
+                raise RuntimeError("Unable to retrieve public GitHub API data") from None
         if len(payload) > MAX_REQUEST_BYTES:
             raise ValueError("Public API response exceeds allowed size")
         try:
@@ -108,6 +123,7 @@ class PublicGitHub:
             args = dict(query or {})
             args.update({"per_page": PER_PAGE, "page": page})
             result = self.get(path, args, allow_empty=allow_empty)
+            self.page_counts[path] = page
             if not isinstance(result, list):
                 raise ValueError("Expected a JSON list from GitHub")
             rows.extend(r for r in result if isinstance(r, dict))
@@ -168,6 +184,7 @@ def collect_year(username: str, *, repos: list[str] | None = None, days: int = 3
     names: list[str] = []
     manifests: dict[str, dict] = {}
     repo_cap = False
+    discovery_exclusions = {"not_public_or_invalid": 0, "fork": 0, "other_owner": 0, "duplicate": 0, "selection_limit": 0}
     if explicit:
         if not repos or len(repos) > max_repos:
             raise ValueError("Explicit repositories must contain 1-max_repos names")
@@ -192,15 +209,21 @@ def collect_year(username: str, *, repos: list[str] | None = None, days: int = 3
         for row in owned:
             name = row.get("full_name")
             if row.get("private") is not False or not repository_valid(name):
+                discovery_exclusions["not_public_or_invalid"] += 1
                 continue
             if row.get("fork") and not include_forks:
+                discovery_exclusions["fork"] += 1
                 continue
             owner = row.get("owner")
             if not _same_user(owner, username):
+                discovery_exclusions["other_owner"] += 1
                 continue
             if name.casefold() not in seen:
                 seen.add(name.casefold())
                 names.append(name)
+            else:
+                discovery_exclusions["duplicate"] += 1
+        discovery_exclusions["selection_limit"] = max(0, len(names) - max_repos)
         repo_cap = discover_capped or len(names) > max_repos
         names = select_public_repositories_by_time(names, max_repos)
 
@@ -225,16 +248,23 @@ def collect_year(username: str, *, repos: list[str] | None = None, days: int = 3
             individual[item_type] = {"rows": responses, "possibly_truncated": truncated}
             counts[item_type] = len(responses)
         manifests[name] = {"fetched": counts,
+                           "pages_fetched": {kind: api.page_counts.get(endpoint + "/" + kind, 0) for kind in EVENT_TYPES},
                            "possibly_truncated": [kind for kind, meta in individual.items()
                                                   if meta["possibly_truncated"]],
                            "default_branch_only_commits": True}
         observed: list[dict] = []
+        skipped = {"invalid_date": 0, "outside_window": 0, "duplicate_event": 0}
 
         def record(kind: str, event_id: str, stamp: object, raw_url: object):
             time = _timestamp(stamp)
-            if time is None or not since <= time <= moment:
+            if time is None:
+                skipped["invalid_date"] += 1
+                return
+            if not since <= time <= moment:
+                skipped["outside_window"] += 1
                 return
             if event_id in events:
+                skipped["duplicate_event"] += 1
                 return
             url = safe_url(raw_url) or f"https://github.com/{name}"
             events[event_id] = {
@@ -291,6 +321,9 @@ def collect_year(username: str, *, repos: list[str] | None = None, days: int = 3
         collected_repos.append({"full_name": name, "name": name.split("/", 1)[1],
                                 "url": "https://github.com/" + name})
         manifests[name]["mapped"] = len(observed)
+        manifests[name]["skipped_event_candidates"] = skipped
+        manifests[name]["first_observed_at"] = min((event["occurred_at"] for event in observed), default=None)
+        manifests[name]["last_observed_at"] = max((event["occurred_at"] for event in observed), default=None)
 
     snapshot = {
         "schema_version": "1", "source": "github", "generated_at": utc_z(moment),
@@ -306,6 +339,10 @@ def collect_year(username: str, *, repos: list[str] | None = None, days: int = 3
             "included_repositories": names,
             "repository_discovery_possibly_truncated": repo_cap,
             "requests": api.requests,
+            "retries": api.retries,
+            "repository_discovery_pages": api.page_counts.get("/users/" + username + "/repos", 0),
+            "discovery_exclusions": discovery_exclusions,
+            "include_forks": include_forks,
             "pages_per_endpoint_maximum": pages,
             "per_repository": manifests,
             "possible_history_truncation": repo_cap or any(

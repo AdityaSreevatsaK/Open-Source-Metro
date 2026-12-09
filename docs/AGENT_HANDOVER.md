@@ -45,7 +45,7 @@ The standalone migration was exercised locally with:
 python -m unittest discover -s tests -v
 python -m open_source_metro --input examples/demo-activity.json --output output
 \`\`\`
-**23 tests passed locally**, and generated output was byte-identical to all three committed SVG examples. CI checks need separate verification after workflow activation; do not assume a workflow file means it has run successfully.
+**23 tests passed locally**, and generated output was byte-identical to all three committed SVG examples. This was the migration baseline; the full Windows/Linux Python 3.11/3.12 matrix subsequently passed on master at 7b2fc70.
 
 ## 4. Current processing semantics
 
@@ -79,7 +79,7 @@ python -m open_source_metro --input examples/demo-activity.json --output output
 
 ## 6. Agent workflow: start here
 
-**First inspection:** read \`AGENTS.md\`, then architecture, contract, design and roadmap. Check \`README.md\` preview images at the actual target display size. Run the 23-test baseline and the export reproducibility check.
+**First inspection:** read \`AGENTS.md\`, then architecture, contract, design and roadmap. Check \`README.md\` preview images at the actual target display size. Run the entire current test suite and all export reproducibility checks.
 
 **For visual tasks:** submit a concrete before/after screenshot, description of the visual grammar, explanation of source-backed stops and measured readability. Do not just say “more premium” or repaint the same layout.
 
@@ -107,7 +107,7 @@ A change is **not done** merely because a commit exists. Require:
 
 ## Addendum | Living Network compact profile prototype
 
-**Current working branch:** `design/living-network-v1`, draft PR #1. This is the preferred visual **candidate**, not a merged release.
+**Historical branch:** `design/living-network-v1`, merged as PR #1 on 18 November 2026. Living Network remains a visual candidate, not an approved release.
 
 The owner approved exploring Living Network because repository routes, chronological replay and source-backed milestone stops communicate more than decorative event-kind lines.
 
@@ -123,3 +123,7 @@ The first full-screen concept is a 1460×938 storyboarding SVG plus interactive 
 The full-size renderer and interactive HTML remain unchanged for comparison. **Never** add synthetic event records when `source="github"`. The compact replay only places a train at the latest observed repository stop; it must not animate a fictional event between stops.
 
 **Remaining gates:** verify real GitHub README appearance, a separately designed mobile-friendly preset, user acceptance, and coverage-aware public GitHub data collection. Do not merge PR #1, tag a release or touch the public profile without explicit approval.
+
+## Current release gate (9 December 2026)
+
+Master baseline `7b2fc70` had four merged feature PRs and successful CI on 18 November. Bounded REST collectors, independent GraphQL profile counts, compact/mobile profiles and manual generation are implemented. No manual dispatch was recorded at audit. Release hardening is proposed on `fix/profile-validation-and-release-readiness`; verify its exact CI result separately. Explicit owner approval, controlled live validation and visual sign-off are still required. Do not infer a live-account pass from offline tests.

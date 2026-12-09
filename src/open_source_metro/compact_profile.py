@@ -92,14 +92,14 @@ def render_compact(raw: dict, *, theme: str = 'midnight') -> str:
             subtitle = (f"GitHub profile contributions on {len(active_days)} days · {date_range}" if official is not None
                         else f"Observed {len(active_days)} active days · {date_range}")
         else:
-            subtitle = ("No GitHub profile contributions in selected dates" if official is not None
+            subtitle = ("No positive counts returned for selected dates" if official is not None
                         else "No source events observed in selected repositories")
     else:
         subtitle = "A year of source-backed project journeys"
     items = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-labelledby="metro-title metro-desc">',
         f'<title id="metro-title">Open Source Metro / Project journeys / {esc(provenance)}</title>',
-        (('<desc id="metro-desc">GitHub GraphQL profile-visible contribution counts form the annual day squares. Separate public repository history supports the five schematic project routes; routes do not account for all calendar totals. A blank square means zero in this GitHub profile calendar, which may reflect privacy settings. Individual project events are not a complete GitHub contribution record.</desc>')
+        (('<desc id="metro-desc">GitHub GraphQL profile-visible contribution counts form the annual day squares. Separate public repository history supports the five schematic project routes; routes do not account for all calendar totals. A filled blank square means a returned zero; an outlined square means the date was not returned and is unknown. Counts may reflect privacy settings. Individual project events are not a complete GitHub contribution record.</desc>')
          if official is not None else
          '<desc id="metro-desc">A compact 53-week Sunday-to-Saturday GitHub-style event calendar with up to five repository journeys aligned to the same week positions. Stops are observed events; merges are rings, releases diamonds. Rails between stops are schematic and do not mean continuous contributions. Blank days are unobserved, not verified zero contributions. This is not GitHub’s official contributions chart.</desc>'),
         '<defs><style><![CDATA[',
@@ -154,11 +154,16 @@ def render_compact(raw: dict, *, theme: str = 'midnight') -> str:
                 f'{day.isoformat()}: {len(observed)} source events, {units} observed units' if observed else
                 f'{day.isoformat()}: unobserved in supplied snapshot')
         source_attribute = (f' data-source-count="{len(observed)}"' if official is not None else '')
-        items.append(f'<rect class="calendar-day" data-week="{week}" data-date="{day.isoformat()}" data-count="{units if official is not None else len(observed)}"{source_attribute} x="{x:.2f}" y="{y:.2f}" width="{DAY_SIZE}" height="{DAY_SIZE}" rx="2.4" fill="{fill}"><title>{esc(desc)}</title></rect>')
+        unknown = official is not None and day not in official
+        count_attribute = ' data-calendar-status="unknown"' if unknown else f' data-count="{units if official is not None else len(observed)}"' + (' data-calendar-status="reported"' if official is not None else '')
+        unknown_style = f' stroke="{t["muted"]}" stroke-width="1" stroke-dasharray="2 2"' if unknown else ''
+        if unknown:
+            fill = "none"
+        items.append(f'<rect class="calendar-day" data-week="{week}" data-date="{day.isoformat()}"{count_attribute}{source_attribute} x="{x:.2f}" y="{y:.2f}" width="{DAY_SIZE}" height="{DAY_SIZE}" rx="2.4" fill="{fill}"{unknown_style}><title>{esc(desc)}</title></rect>')
         if any(e['kind']=='release' for e in observed):
             items.append(f'<path class="calendar-milestone" data-week="{week}" data-kind="release" d="M{x+DAY_SIZE/2:.2f} {y-2.8:.2f}l3.2 3.2 -3.2 3.2 -3.2 -3.2Z" fill="{colors[3]}"><title>Recorded release on {day.isoformat()}</title></path>')
     items += [
-        f'<g fill="{t["muted"]}">{txt(54,260,("DAY SQUARES = GITHUB PROFILE · ROUTES = PARTIAL PUBLIC REPOSITORY HISTORY" if official is not None else "BLANK = NO OBSERVATION, NOT CONFIRMED INACTIVITY"),"tag")}</g>',
+        f'<g fill="{t["muted"]}">{txt(54,260,("OUTLINED = UNKNOWN · DAY COUNTS = GITHUB PROFILE · ROUTES = PARTIAL PUBLIC HISTORY" if official is not None else "BLANK = NO OBSERVATION, NOT CONFIRMED INACTIVITY"),"tag")}</g>',
         f'<rect x="35" y="281" width="1290" height="141" rx="13" fill="{t["surface"]}" stroke="{t["rule"]}"/>',
         f'<g fill="{t["muted"]}">{txt(53,299,"02 / PROJECT ROUTES","tag")}',
         txt(1306,299,"◉ MERGE  ·  ◆ RELEASE","tag",anchor='end'),'</g>',

@@ -134,12 +134,7 @@ def render(data: dict, theme: str='midnight') -> str:
     featured = {repo['full_name'] for repo in data['repositories'][:5]}
     omitted_repositories = max(0, len(data['repositories']) - len(featured))
     eligible=[ev for ev in snap['events'] if ev['repo'] in featured and ev['date']<=snap['generated'] and ev['date'].date() in positions]
-    events=eligible[-240:]
-    # Avoid understating a date when the event cap cuts through it. A full day
-    # is either included or omitted, never represented with partial counts.
-    if len(eligible)>240 and events and eligible[-241]['date'].date()==events[0]['date'].date():
-        partial_date=events[0]['date'].date()
-        events=[ev for ev in events if ev['date'].date()!=partial_date]
+    events=eligible
     omitted_events=len(snap['events'])-len(events)
     daily=defaultdict(list)
     for ev in events:
@@ -147,7 +142,7 @@ def render(data: dict, theme: str='midnight') -> str:
     repo_counts=Counter(ev['repo'] for ev in events)
     totals=Counter({d:sum(e['count'] for e in evs) for d,evs in daily.items()})
     repo_idx={r['full_name']:i+1 for i,r in enumerate(data['repositories'][:5])}
-    show=bool(data.get('_showcase'))
+    show=data['source']=='demo' and bool(data.get('_showcase'))
     mark=('SYNTHETIC DENSITY SHOWCASE' if show else
           'SHARED SYNTHETIC FIXTURE' if data['source']=='demo' else 'PUBLIC EVENT SNAPSHOT')
     note=(f'{data.get("_illustrative_count",0)} invented design-only events + {len(snap["events"])-data.get("_illustrative_count",0)} fixture events' if show else
@@ -156,9 +151,10 @@ def render(data: dict, theme: str='midnight') -> str:
     if omitted_events:
         note += f' / {omitted_events} SOURCE EVENTS NOT SHOWN'
     titlefont='Georgia,serif' if vintage else 'system-ui,Segoe UI,sans-serif'
+    source_label = 'synthetic' if data['source']=='demo' else 'public'
     svg=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" role="img" aria-labelledby="title description">',
         f'<title id="title">Open Source Metro: {theme} GitHub-style contribution calendar</title>',
-        f'<desc id="description">{escape(mark)}. Calendar tiles show synthetic source event units, coloured lines show five event kinds, roundels mark repo stations. Blank days do not prove zero actual GitHub contributions.</desc>',
+        f'<desc id="description">{escape(mark)}. Calendar tiles show {source_label} source event units, coloured lines show five event kinds, roundels mark repo stations. Blank days do not prove zero actual GitHub contributions.</desc>',
         '<defs><style><![CDATA[',
         f'.mast{{font:800 36px {titlefont};letter-spacing:-1px;fill:{t["ink"]}}}',
         f'.sub{{font:600 12px system-ui,sans-serif;letter-spacing:1.4px;fill:{t["muted"]}}}',
@@ -200,6 +196,7 @@ def render(data: dict, theme: str='midnight') -> str:
         old_month=d.month
     for r,day in ((1,'MON'),(3,'WED'),(5,'FRI')):
         svg.append(text(151,GY+r*GAP+11,day,'tag','end'))
+    unit_label = 'demo' if data['source']=='demo' else 'public'
     # Squares, the recognisable GitHub calendar structure.
     for d in dates:
         week,day=positions[d];x,y=GX+week*GAP,GY+day*GAP
@@ -207,7 +204,7 @@ def render(data: dict, theme: str='midnight') -> str:
         k=0 if units==0 else (1 if units<3 else 2 if units<6 else 3 if units<10 else 4)
         fill=t['blank'] if not k else t['intensity'][k-1]
         opacity=1 if units else .78
-        tooltip=f'{d.isoformat()} : {units} observed demo units' + ('; '+', '.join(ev['id'] for ev in daily[d]) if daily[d] else ' (unobserved)')
+        tooltip=f'{d.isoformat()} : {units} observed {unit_label} units' + ('; '+', '.join(ev['id'] for ev in daily[d]) if daily[d] else ' (unobserved)')
         if not units:
             svg.append(f'<rect class="tile-cell f0" x="{x:.1f}" y="{y:.1f}" opacity=".78"/>')
         else:

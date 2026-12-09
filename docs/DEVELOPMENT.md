@@ -55,7 +55,7 @@ The command writes:
 - \`atlas-midnight-showcase.svg\`: fixture plus explicitly artificial, deterministic illustration activity.
 - \`atlas-parchment-showcase.svg\`: same illustration activity with a second theme.
 
-**Caution:** \`generate()\` currently includes showcase outputs even when given a custom source. For \`source="github"\`, showcase expansion deliberately raises \`ValueError\`; render a single real snapshot directly using \`render(data, theme)\` until a dedicated real-snapshot CLI export mode is implemented. Never bypass this restriction.
+**Caution:** \`generate()\` currently includes showcase outputs even when given a custom source. For \`source="github"\`, showcase expansion deliberately raises \`ValueError\`; render a single real snapshot directly using \`render(data, theme)\` or use the implemented `python -m open_source_metro.profile_cli --input snapshot.json --output output/profile --layout both` for compact and mobile exports. Never bypass this restriction.
 
 Programmatic use:
 
@@ -129,3 +129,7 @@ No Node.js, Docker, WSL, browser automation, secrets or external API are require
 - Incomplete repo coverage: only five featured repositories are currently shown; this is disclosed visually.
 - Static SVG does not animate in GitHub: that is expected. Do not depend on inline SVG animation in README.
 - Comparison fails after a design change: regenerate, inspect and commit all three changed previews with tests.
+
+## Profile and replay verification
+
+Run `python -m unittest discover -s tests -v` and follow every deterministic preview comparison in `.github/workflows/ci.yml`. Use `python -m open_source_metro.profile_cli --input examples/demo-activity.json --output output/profile --layout both --theme midnight` and repeat with paper. Generate the Living Network HTML with `python -m open_source_metro.living_network --input examples/demo-activity.json --output output/replay`. Open it locally and test playback, pause, restart, speed, week slider, filters, keyboard navigation and reduced motion at desktop and mobile widths. Check GitHub README image proxy separately. Real-account workflow dispatch needs explicit owner approval; routine CI must remain offline.
