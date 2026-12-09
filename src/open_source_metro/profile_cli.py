@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .compact_profile import render_compact
 from .mobile_profile import render_mobile
+from .network_profile import render_network
 from .validation import normalise, safe_url
 from .contribution_calendar import fetch_contribution_calendar, normalise_calendar_for_snapshot
 from .year_history import collect_year, repository_valid
@@ -82,12 +83,15 @@ def exportable_snapshot(data: dict) -> dict:
 
 
 def export_profile(snapshot: dict, output: Path, *, layout: str = "both",
-                   theme: str = "midnight", featured: list[str] | None = None) -> list[Path]:
+                   theme: str = "midnight", featured: list[str] | None = None,
+                   design: str = "classic") -> list[Path]:
     """Generate static SVGs and honest embed instructions, without online access."""
     if layout not in ("compact", "mobile", "both"):
         raise ValueError("layout must be compact, mobile or both")
     if theme not in ("midnight", "paper"):
         raise ValueError("theme must be midnight or paper")
+    if design not in ("classic", "network"):
+        raise ValueError("design must be classic or network")
     data = select_repositories(snapshot, featured)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -95,12 +99,12 @@ def export_profile(snapshot: dict, output: Path, *, layout: str = "both",
     svg_files = []
     if layout in ("compact", "both"):
         path = output / "profile-compact.svg"
-        path.write_text(render_compact(data, theme=theme), encoding="utf-8")
+        path.write_text(render_network(data, layout="compact", theme=theme) if design=="network" else render_compact(data, theme=theme), encoding="utf-8")
         svg_files.append(path)
         produced.append(path)
     if layout in ("mobile", "both"):
         path = output / "profile-mobile.svg"
-        path.write_text(render_mobile(data, theme=theme), encoding="utf-8")
+        path.write_text(render_network(data, layout="mobile", theme=theme) if design=="network" else render_mobile(data, theme=theme), encoding="utf-8")
         svg_files.append(path)
         produced.append(path)
     snapshot_path = output / "source-snapshot.json"
@@ -182,6 +186,7 @@ def main(argv=None) -> None:
     parser.add_argument("--include-forks", action="store_true")
     parser.add_argument("--layout", choices=("compact", "mobile", "both"), default="both")
     parser.add_argument("--theme", choices=("midnight", "paper"), default="midnight")
+    parser.add_argument("--design", choices=("classic", "network"), default="classic", help="Opt-in integrated metro network candidate")
     parser.add_argument("--require-calendar", action="store_true", help="Fail without GraphQL credentials (live only)")
     args = parser.parse_args(argv)
     featured = ([name.strip() for name in args.featured.split(",")] if args.featured is not None else None)
@@ -206,7 +211,7 @@ def main(argv=None) -> None:
         else:
             print("NOTE: No GITHUB_TOKEN: calendar shows only sampled public repository events.")
     files = export_profile(data, args.output, layout=args.layout,
-                           theme=args.theme, featured=featured)
+                           theme=args.theme, featured=featured, design=args.design)
     for file in files:
         print(file)
     if data.get("_calendar") is not None:
