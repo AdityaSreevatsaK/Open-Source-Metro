@@ -1,0 +1,97 @@
+name: One-time scoped Actions housekeeping
+on:
+  push:
+    branches: [maintenance/actions-housekeeping-20261220]
+    paths: ['.github/workflows/housekeeping-once.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  clean:
+    if: github.repository == 'AdityaSreevatsaK/Open-Source-Metro'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: AdityaSreevatsaK/Open-Source-Metro
+    steps:
+      - name: Verify inventory, remove reviewed redundant resources and report
+        shell: python
+        run: |
+          import datetime as dt
+          import json
+          import os
+          import subprocess
+
+          repo = os.environ["GH_REPO"]
+          assert repo == "AdityaSreevatsaK/Open-Source-Metro"
+          base = f"repos/{repo}"
+          def api(endpoint, method="GET", pages=False):
+              args = ["gh", "api", "--method", method, f"{base}/{endpoint}"]
+              if pages:
+                  args.extend(["--paginate", "--slurp"])
+              result = subprocess.run(args, capture_output=True, text=True)
+              if result.returncode:
+                  raise RuntimeError(f"{method} {endpoint}: {result.stderr.strip()}")
+              return json.loads(result.stdout) if result.stdout.strip() else None
+          def listing(endpoint, key):
+              return [v for page in api(endpoint, pages=True) for v in page[key]]
+          artifacts = {a["id"]:a for a in listing("actions/artifacts?per_page=100", "artifacts")}
+          print("ARTIFACTS_BEFORE", len(artifacts), sum(a["size_in_bytes"] for a in artifacts.values() if not a["expired"]), flush=True)
+          targets = {17356131420:50601220212, 17355757232:50600819321, 17355541543:50600609606}
+          retained = {17355368592, 17355567548}
+          assert retained <= set(artifacts), "Retained evidence missing; do not delete"
+          reclaimed = 0
+          deleted = []
+          for aid, rid in targets.items():
+              a = artifacts.get(aid)
+              if a is None:
+                  print("ALREADY_ABSENT", aid)
+                  continue
+              assert a["name"] == "integrated-network-synthetic-preview" and a["workflow_run"]["id"] == rid and a["size_in_bytes"] == 935181
+              run = api(f"actions/runs/{rid}")
+              assert run["status"] == "completed" and run["conclusion"] == "success" and run["path"] == ".github/workflows/network-replay-ci.yml"
+              api(f"actions/artifacts/{aid}", "DELETE")
+              reclaimed += a["size_in_bytes"] if not a["expired"] else 0
+              deleted.append(aid)
+          old = {44355876883:(".github/workflows/one-off-corrected-preview.yml","fix/real-data-calendar-coverage"),
+                 44343564259:(".github/workflows/generate-mobile-previews.yml","feat/public-events-and-mobile"),
+                 44317438729:(".github/workflows/build-compact-assets.yml","design/living-network-v1")}
+          runs = []
+          for rid,(path,branch) in old.items():
+              run = api(f"actions/runs/{rid}")
+              assert run["status"] == "completed" and run["conclusion"] == "success" and run["path"] == path and run["head_branch"] == branch
+              assert not listing(f"actions/runs/{rid}/artifacts?per_page=100","artifacts"), "Unexpected artefact; preserve run"
+              api(f"actions/runs/{rid}", "DELETE")
+              runs.append(rid)
+          print("DELETED_ARTIFACTS", json.dumps(deleted), "RECLAIMED_BYTES", reclaimed, flush=True)
+          print("DELETED_OBSOLETE_RUNS", json.dumps(runs), flush=True)
+          caches = listing("actions/caches?per_page=100", "actions_caches")
+          branches = {b["name"] for page in api("branches?per_page=100",pages=True) for b in page}
+          threshold = dt.datetime.now(dt.timezone.utc)-dt.timedelta(days=7)
+          cache_deleted = []
+          cache_bytes = 0
+          print("CACHE_INVENTORY", json.dumps([{"id":c["id"],"ref":c["ref"],"size_in_bytes":c["size_in_bytes"],"last_accessed_at":c["last_accessed_at"]} for c in caches]), flush=True)
+          for c in caches:
+              ref = c["ref"]
+              # Only stale caches on branches that no longer exist; preserve PR/tag/default refs.
+              if not ref.startswith("refs/heads/") or ref.removeprefix("refs/heads/") in branches:
+                  continue
+              if dt.datetime.fromisoformat(c["last_accessed_at"].replace("Z","+00:00")) >= threshold:
+                  continue
+              api(f"actions/caches/{c['id']}", "DELETE")
+              cache_deleted.append(c["id"])
+              cache_bytes += c["size_in_bytes"]
+          remaining = listing("actions/artifacts?per_page=100","artifacts")
+          after_caches = listing("actions/caches?per_page=100","actions_caches")
+          assert not set(deleted) & {a["id"] for a in remaining}
+          assert not set(cache_deleted) & {c["id"] for c in after_caches}
+          assert retained <= {a["id"] for a in remaining}
+          print("RESULT", json.dumps({"deleted_artifacts":deleted,"artifact_bytes_reclaimed":reclaimed,
+                "deleted_runs":runs,"deleted_caches":cache_deleted,"cache_bytes_reclaimed":cache_bytes,
+                "artifacts_remaining":len(remaining),"artifact_bytes_remaining":sum(a["size_in_bytes"] for a in remaining if not a["expired"]),
+                "caches_remaining":len(after_caches),"cache_bytes_remaining":sum(c["size_in_bytes"] for c in after_caches)}), flush=True)
+          try:
+              print("RETENTION", json.dumps(api("actions/permissions/artifact-and-log-retention")), flush=True)
+          except RuntimeError:
+              print("RETENTION repository-level settings unavailable to scoped token", flush=True)
