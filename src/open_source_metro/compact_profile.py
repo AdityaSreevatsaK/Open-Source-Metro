@@ -66,6 +66,7 @@ def render_compact(raw: dict, *, theme: str = 'midnight') -> str:
         raise ValueError('Unknown theme')
     p = compact_plan(raw)
     official = normalise_calendar_for_snapshot(raw, p['snap'])
+    mismatch = official is not None and raw['_calendar'].get('reconciliation') == 'mismatch'
     t = COLOURS[theme]
     routes = p['routes']
     colors = t['routes']
@@ -79,6 +80,8 @@ def render_compact(raw: dict, *, theme: str = 'midnight') -> str:
     metrics = (f"{sum(amount for day, amount in official.items() if p['start'] <= day <= p['today']):,} GitHub contributions · {len(p['events'])} public events"
                if official is not None else
                f"{len(p['events'])} events · {len(routes)} routes · {p['milestones']} milestones")
+    if mismatch:
+        metrics = f"{sum(amount for day, amount in official.items() if p['start'] <= day <= p['today']):,} returned day counts · {len(p['events'])} public events"
     active_days = (sorted(day for day, amount in official.items()
                           if p['start'] <= day <= p['today'] and amount > 0)
                    if official is not None else sorted(p['by_day']))
@@ -214,6 +217,8 @@ def render_compact(raw: dict, *, theme: str = 'midnight') -> str:
             'DEMO ONLY · '+str(raw.get('_synthetic_added',0))+' INVENTED ILLUSTRATION EVENTS' if synthetic else
             'SYNTHETIC EXAMPLE · NO EXTRA EVENTS' if demo else
             'PUBLIC EVENTS ONLY · COVERAGE NOT COMPLETE')
+    if mismatch:
+        footer = "DAILY SUM ≠ API TOTAL · ROUTES PARTIAL"
     coverage_footer = (f"UNROUTED {p['omitted_repos']} REPOS · OUTSIDE YEAR {p['omitted_events']} EVENTS   |   {years}"
                        if not demo else
                        f"OMITTED {p['omitted_repos']} REPOS · {p['omitted_events']} EVENTS   |   {years}")

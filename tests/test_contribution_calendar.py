@@ -87,6 +87,62 @@ class OfficialCalendarTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_calendar(bad2,"sample-dev")
 
+    def test_provider_discrepancy_retried_then_preserved_and_labelled(self):
+        bad = graphql_result()
+        bad["data"]["user"]["contributionsCollection"]["contributionCalendar"]["totalContributions"] = 15
+        calls = []
+        def transport(request, timeout):
+            calls.append(request)
+            return Response(bad)
+        result = fetch_contribution_calendar("sample-dev", generated_at=NOW, token="test", opener=transport)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(result["total_contributions"], 15)
+        self.assertEqual(result["daily_total_contributions"], 11)
+        self.assertEqual(result["reconciliation"], "mismatch")
+        sample = fixture()
+        sample["_calendar"] = result
+        self.assertEqual(sum(normalise_calendar_for_snapshot(sample, {}).values()), 11)
+        self.assertIn("11 returned day counts", render_compact(sample))
+        self.assertIn("DAILY SUM ≠ API TOTAL", render_compact(sample))
+        self.assertIn("DAILY SUM DIFFERS FROM API TOTAL", render_mobile(sample))
+        from open_source_metro.network_profile import render_network
+        self.assertIn("DAILY SUM ≠ API TOTAL", render_network(sample))
+        with TemporaryDirectory() as folder:
+            export_profile(sample, Path(folder), design="network")
+            saved = json.loads((Path(folder)/"source-snapshot.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["_calendar"], result)
+            self.assertEqual(sum(normalise_calendar_for_snapshot(saved, {}).values()), 11)
+            note = (Path(folder)/"README_SNIPPET.md").read_text(encoding="utf-8")
+            self.assertIn("provider reports 15", note)
+            self.assertIn("daily counts sum to 11", note)
+
+    def test_retry_recovers_matching_provider_response(self):
+        bad = graphql_result()
+        bad["data"]["user"]["contributionsCollection"]["contributionCalendar"]["totalContributions"] = 15
+        responses = iter([bad, graphql_result()])
+        result = fetch_contribution_calendar("sample-dev", generated_at=NOW, token="test",
+                                             opener=lambda request, timeout: Response(next(responses)))
+        self.assertEqual(result["reconciliation"], "matched")
+        self.assertEqual(result["total_contributions"], 11)
+
+    def test_discrepancy_metadata_cannot_hide_corrupt_daily_sum(self):
+        sample = fixture()
+        sample["_calendar"] = calendar()
+        sample["_calendar"]["total_contributions"] = 15
+        sample["_calendar"].pop("daily_total_contributions")
+        sample["_calendar"].pop("reconciliation")
+        with self.assertRaises(ValueError):
+            normalise_calendar_for_snapshot(sample, {})
+        sample["_calendar"]["reconciliation"] = "mismatch"
+        sample["_calendar"]["daily_total_contributions"] = 99
+        with self.assertRaises(ValueError):
+            normalise_calendar_for_snapshot(sample, {})
+        sample["_calendar"]["daily_total_contributions"] = 11
+        self.assertEqual(sum(normalise_calendar_for_snapshot(sample, {}).values()), 11)
+        sample["_calendar"]["reconciliation"] = "matched"
+        with self.assertRaises(ValueError):
+            normalise_calendar_for_snapshot(sample, {})
+
     def test_no_token_fails_clearly(self):
         with self.assertRaises(RuntimeError):
             fetch_contribution_calendar("sample-dev",generated_at=NOW,token="")

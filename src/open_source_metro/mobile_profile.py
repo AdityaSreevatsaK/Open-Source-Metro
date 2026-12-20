@@ -89,6 +89,7 @@ def render_mobile(raw: dict, *, theme: str = "midnight") -> str:
         raise ValueError("Unknown colour theme")
     p = mobile_plan(raw)
     official = normalise_calendar_for_snapshot(raw, p["snap"])
+    mismatch = official is not None and raw["_calendar"].get("reconciliation") == "mismatch"
     c = COLOURS[theme]
     demo = p["snap"]["source"] == "demo"
     synthetic = demo and bool(raw.get("_synthetic_added"))
@@ -102,6 +103,8 @@ def render_mobile(raw: dict, *, theme: str = "midnight") -> str:
               "PUBLIC REPOSITORY HISTORY · COVERAGE PARTIAL" if mode == "public-repository-history-v1"
               else "PUBLIC EVENT SNAPSHOT · COVERAGE PARTIAL") if not demo else
              "ILLUSTRATIVE DATA, NOT REAL GITHUB HISTORY")
+    if mismatch:
+        scope = "DAILY SUM DIFFERS FROM API TOTAL"
     if (p["events"] or official is not None) and not demo:
         observed_days = (sorted(day for day, amount in official.items()
                                 if p["start"] <= day <= p["today"] and amount > 0)
@@ -214,6 +217,8 @@ def render_mobile(raw: dict, *, theme: str = "midnight") -> str:
     summary = (f"{sum(v for day, v in official.items() if p['start'] <= day <= p['today']):,} GITHUB CONTRIBUTIONS · {len(p['routes'])} ROUTES"
                if official is not None else
                f"{len(p['events'])} EVENTS  ·  {len(p['routes'])} ROUTES  ·  16 WEEKS")
+    if mismatch:
+        summary = f"{sum(v for day, v in official.items() if p['start'] <= day <= p['today']):,} RETURNED DAY COUNTS · {len(p['routes'])} ROUTES"
     items.extend([
         f'<rect x="28" y="696" width="404" height="80" rx="12" fill="{c["surface"]}" stroke="{c["rule"]}"/>',
         f'<g fill="{c["text"]}">{_txt(43,717,summary,"tag")}</g>',
