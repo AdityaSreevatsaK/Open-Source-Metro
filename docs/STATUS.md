@@ -34,3 +34,7 @@
 - Integrated renderer passes unsorted positive counts to the percentile helper (which uses bisect); verify/fix intensity ranking with a regression before visual sign-off. This is a source-review finding, not a measured live rendering failure.
 - Final mobile/desktop typography, GIF header spacing, keyboard/accessibility, GitHub image proxy behaviour and full browser security review are not signed off. Full Living Network ledger shows at most 32 records per week with an omission notice.
 - No scheduled refresh, external service or release. Scope/permissions for any future publication require owner approval. See [roadmap](ROADMAP.md).
+
+## Actions storage policy
+
+See [Actions housekeeping](ACTIONS_HOUSEKEEPING.md) for the current retention policy, inventory and evidence. No deployment or paid service has been added. The dated functional and owner-preview evidence above remains authoritative for its reviewed snapshots.

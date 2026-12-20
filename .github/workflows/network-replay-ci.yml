@@ -2,15 +2,31 @@ name: Integrated network GIF smoke
 on:
   pull_request:
     paths:
-      - 'src/open_source_metro/network*.py'
-      - 'src/open_source_metro/profile_cli.py'
+      - 'src/**'
+      - 'tests/**'
+      - 'examples/**'
+      - 'pyproject.toml'
       - '.github/workflows/network-replay-ci.yml'
   push:
     branches: [master]
     paths:
-      - 'src/open_source_metro/network*.py'
-      - 'src/open_source_metro/profile_cli.py'
+      - 'src/**'
+      - 'tests/**'
+      - 'examples/**'
+      - 'pyproject.toml'
       - '.github/workflows/network-replay-ci.yml'
+  workflow_dispatch:
+    inputs:
+      upload_preview:
+        description: Downloadable synthetic preview (expires after one day)
+        type: boolean
+        default: false
+
+# Cancel superseded PR checks only; retain master and explicit manual evidence.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:
@@ -22,7 +38,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - run: python -m pip install -e ".[animation]"
+      - run: python -m pip install --no-cache-dir -e ".[animation]"
       - run: python -m open_source_metro.profile_cli --input examples/demo-activity.json --design network --animate --output generated/network
       - shell: python
         run: |
@@ -36,8 +52,11 @@ jobs:
                   assert im.info.get("loop") == 0
                   im.seek(im.n_frames-1)
                   assert im.info["duration"] == 2200
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Upload explicitly requested synthetic preview
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_preview == true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: integrated-network-synthetic-preview
           path: generated/network/
-          retention-days: 7
+          if-no-files-found: error
+          retention-days: 1
