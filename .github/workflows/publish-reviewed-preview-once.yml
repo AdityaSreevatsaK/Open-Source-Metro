@@ -1,0 +1,57 @@
+# One-off, owner-authorised copy of already-reviewed public image assets.
+# Remove this workflow before merging the documentation PR.
+name: Publish reviewed Metro preview (one-time)
+on:
+  push:
+    branches: [docs/real-metro-preview-and-cleanup]
+    paths: ['.github/workflows/publish-reviewed-preview-once.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.repository == 'AdityaSreevatsaK/Open-Source-Metro'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'docs/real-metro-preview-and-cleanup'
+      - name: Download exact validated public preview artefact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 50601266927 --repo AdityaSreevatsaK/Open-Source-Metro --name balanced-metro-network-replay --dir "${RUNNER_TEMP}/metro-reviewed"
+      - name: Verify and copy only approved image files
+        shell: python
+        run: |
+          import hashlib
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          source = Path(os.environ["RUNNER_TEMP"]) / "metro-reviewed"
+          target = Path("assets/owner")
+          target.mkdir(parents=True, exist_ok=True)
+          assets = {
+              "midnight/profile-compact.svg": ("metro-midnight.svg", "b68b8284be1bf9d019f92837a3910e48cb3a0149e7d871aff45898c6f94f6ccf"),
+              "paper/profile-compact.svg": ("metro-paper.svg", "8f8b4dc428364cd13d52057c8a5b48609333f501bc6c62ad9789b8decb190768"),
+              "midnight/profile-mobile.svg": ("metro-mobile.svg", "4fa8d4a74f821ec98f1f4f4e449707c1e6174d5ef7bc9ead79f6ef20a06c4165"),
+              "midnight/profile-compact.gif": ("metro-replay.gif", "81fecdf1967ccf672ba374ca4a2b4a0c1fe24819b2fb90fd2a3f4b39213e8584"),
+          }
+          for source_name, (name, expected) in assets.items():
+              data = (source / source_name).read_bytes()
+              assert hashlib.sha256(data).hexdigest() == expected, name
+              if name.endswith(".svg"):
+                  root = ET.fromstring(data)
+                  assert root.get("data-design") == "network" and root.get("role") == "img"
+                  assert b"<script" not in data and b"DAILY SUM" in data
+                  assert all(not k.endswith("href") for e in root.iter() for k in e.attrib)
+              else:
+                  assert data[:6] == b"GIF89a"
+              (target / name).write_bytes(data)
+      - name: Commit only the four reviewed images to the feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/owner/metro-midnight.svg assets/owner/metro-paper.svg assets/owner/metro-mobile.svg assets/owner/metro-replay.gif
+          git commit -m "docs: add verified owner Metro previews"
+          git push origin HEAD:refs/heads/docs/real-metro-preview-and-cleanup
