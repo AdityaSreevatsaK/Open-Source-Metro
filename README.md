@@ -34,6 +34,6 @@ Set a read-only `GITHUB_TOKEN` in your environment for GitHub's contribution cal
 
 ## Documentation
 
-[Design gallery](docs/DESIGN_GALLERY.md) · [Usage and coverage](docs/YEAR_HISTORY_AND_SELF_SERVICE.md) · [Architecture](docs/ARCHITECTURE.md) · [Data contract](docs/DATA_CONTRACT.md) · [Development](docs/DEVELOPMENT.md) · [Security](SECURITY.md)
+[Design gallery](docs/DESIGN_GALLERY.md) · [Usage and coverage](docs/YEAR_HISTORY_AND_SELF_SERVICE.md) · [Architecture](docs/ARCHITECTURE.md) · [Data contract](docs/DATA_CONTRACT.md) · [Development](docs/DEVELOPMENT.md) · [Status and roadmap](docs/STATUS.md) · [Security](SECURITY.md) · [Agent guide](AGENTS.md)
 
 Python standard-library renderer; optional Pillow/CairoSVG for animation. MIT licence. Pre-alpha; public history is bounded and incomplete.

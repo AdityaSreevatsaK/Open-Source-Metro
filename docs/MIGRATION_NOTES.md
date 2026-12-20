@@ -40,7 +40,10 @@ The old repo and its PR remain untouched. Changes to them require explicit autho
 
 - This is a **clean extraction**, not a full Git history transfer. The historical commits remain visible in the source repository.
 - This project's own versioning and CI now start independently.
-- SVGs in \`assets/\` are static and include explicit synthetic provenance.
+- At migration, the three SVGs in assets were static synthetic previews. Later GIF/HTML and explicitly approved owner images were added; see PROJECT_HISTORY.md.
 - Legacy preview links from the old repo do not become authoritative documentation here.
-- The new repo was already **public** when migration began. No new private or account-specific data was added.
+- The new repo was already **public** when migration began. No private or account-specific data was added at migration; the later approved rendered-image exception is documented separately.
 - Repository About description/topics may require GitHub administration UI because the available connector's GitHub actions do not expose repository-metadata editing.
+
+
+This is a historical extraction record. For subsequent evolution see [Project history](PROJECT_HISTORY.md); for current state see [Status](STATUS.md).

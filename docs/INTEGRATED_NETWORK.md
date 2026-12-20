@@ -1,19 +1,15 @@
-# Integrated Metro Network | design candidate
+# Integrated Metro network and replay
 
-The first owner-authorised live validation on 9 December 2026 succeeded for one public repository. Its screenshot exposed excessive empty route space, a clipped repository label and a calendar legend crossing the final day row.
+Current README direction, not a replacement for classic presets or final release approval. Introduced in PR #6; replay and geometry refinements in #7; mismatch handling in #8. See [history](PROJECT_HISTORY.md) for rationale.
 
-This additive static profile design shares the same week axis across calendar and project routes. The calendar has a dedicated legend row; the card height follows the actual number of routes. Long names wrap to two lines and retain the full repository identifier in SVG titles. Coloured circles represent observed weeks, merge rings and release diamonds preserve milestone semantics, dotted rails indicate gaps, and shared-week bands/markers only indicate co-activity, never a dependency. Both themes and the 16-week mobile scope remain supported.
-
-The existing classic layout, reviewed synthetic SVGs and GIF exporter are unchanged. Opt in locally:
+- Desktop: 53-week annual, width 1360 SVG units; mobile: 16-week, width 460; height adapts to active route count.
+- Common week axis, month guides, separate legend row, wrapped names, colour-coded routes and source-backed merge/release markers. Dotted intervals denote gaps; shared-week bands and markers mean co-activity only.
+- Reuses compact/mobile plans and palette, at most five active routes. Independent GraphQL day squares; preserve unknown/zero and mismatch warnings.
+- `network_replay.frame_svg` reveals weeks chronologically, hides future segments and stations, and positions trains at last observed stops. `render_gif` rasterises with optional Pillow/CairoSVG, default 27 desktop / 16 mobile sampled frames, 150 ms per frame and 2.2-second final hold, loops, 850/460px width, 3 MB bound. Header metrics remain full-window totals. Static SVG remains the fallback.
 
 ```sh
-python -m open_source_metro.profile_cli --input snapshot.json --design network --layout both --theme midnight --output output/network
+python -m pip install -e ".[animation]"
+python -m open_source_metro.profile_cli --input examples/demo-activity.json --design network --animate --layout both --theme midnight --output output/network
 ```
 
-For a bounded public comparison, use the owner's public username with no explicit repo filter, up to 12 repositories and two pages per endpoint; collect once, render both designs and themes from the exact same source snapshot. No profile installation, release or real-account files committed. Compare rendered files at desktop and mobile sizes before promoting this candidate. Unit tests verify provenance, geometry, escaping and deterministic generation; they do not replace visual acceptance.
-
-## Integrated replay and broader history
-
-The network card now uses separate mobile metric rows and tighter desktop route spacing, while keeping the calendar/route week alignment. Add `--animate` to the network design CLI (install the existing optional `.[animation]` extra first). Both static SVGs remain available; GIFs reveal chronological source-backed stops and keep each train at the latest observed stop. Header totals always refer to the full snapshot. The manual workflow exposes classic, network and network-replay choices; classic remains the default.
-
-For live collection, opt in to `--balanced-history`. Four equal commit time slices each get the requested page allowance; PRs, issues and releases keep their original caps. Shared boundary events are deduplicated. At 20 repositories and two pages, the theoretical cap is 280 event-list requests plus discovery (before any bounded retries); the existing 600-second REST budget remains. The per-slice manifest records pages, rows, time bounds and possible truncation. This improves the chance of finding older public commits, but cannot recover private activity, deleted repositories or uncollected branches. No real records are added from calendar totals.
+Repeat with paper for light theme. For live usage and balanced-history settings see [collection guide](YEAR_HISTORY_AND_SELF_SERVICE.md). Classic is still the default. Actual reviewed owner preview: [README](../README.md), [provenance](../assets/owner/README.md). Current evidence and outstanding visual checks: [status](STATUS.md).

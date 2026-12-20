@@ -1,38 +1,9 @@
-# Dedicated mobile portrait edition
+# Classic mobile portrait
 
-The 53-week compact profile banner is still the primary GitHub README image. The **mobile portrait** is a separate 460 × 808 SVG card designed for narrow screens, with a **truthfully labelled 16-week window**.
+Merged in PR #2; 460×808 SVG with **16 Sunday-first weeks**, rather than shrinking the annual chart. Up to five active routes ranked by activity within the recent window. Station semantics are identical to classic compact; independently sourced GraphQL day squares when present, otherwise incomplete public observations. Unknown dates differ from returned zeros. Disclose omitted repos/events and window.
 
-Instead of shrinking 371 daily cells into a 360px viewport, mobile shows **16 Sunday-to-Saturday week columns**, seven day rows and up to five recently active repository journeys. Stops remain grounded in the exact underlying v1 events.
+```sh
+python -m open_source_metro.mobile_profile --input examples/demo-activity.json --output output/mobile.svg --showcase
+```
 
-## Generate
-
-\`\`\`powershell
-py -3 -m open_source_metro.mobile_profile --input examples/demo-activity.json --output output/mobile-fixture.svg
-py -3 -m open_source_metro.mobile_profile --input examples/demo-activity.json --output output/mobile-showcase.svg --showcase
-py -3 -m open_source_metro.mobile_profile --input examples/demo-activity.json --output output/mobile-paper.svg --showcase --theme paper
-\`\`\`
-
-Use \`--showcase\` only with synthetic \`source=demo\`; it rejects \`source=github\`. No CDN, external font, network or token is needed to render.
-
-## Reading the mobile card
-
-- Day squares are **observed event units**, not authoritative GitHub contribution totals.
-- Each repository route starts at its first **observed** active week and ends at its last, within this window. Rail lines between stops are schematic, not constant work.
-- Large rings are observed merged PRs; diamonds represent observed releases.
-- Repository selection prioritises activity **within the last 16 weeks**, unlike the full-year feature set.
-- Source omissions and the 16-week window are displayed in the image.
-- A real GitHub Events API sample may have only the past 30 days of data despite the 16-week display frame. The image says this explicitly; blanks are not confirmed inactivity.
-
-## Scope and testing
-
-No changes were made to the full Living Network or the compact 53-week export. The portrait view has its own tests for source-backed stops, themes, date bounds, no injected markup, sparse/empty fixtures and deterministic output.
-
-A browser-hosted interactive portrait and true profile-specific personalisation are future work; a static SVG in a GitHub README cannot provide app-like interactions.
-
-## Reviewed demonstration SVG assets
-
-- [Midnight synthetic density showcase](../assets/living-mobile-showcase.svg)
-- [Paper synthetic density showcase](../assets/living-mobile-paper.svg)
-- [Exact ten-event fixture preview](../assets/living-mobile-fixture.svg)
-
-These three assets are byte-for-byte checked against the renderer's output in GitHub Actions. Real personal snapshots are never embedded in the committed previews.
+Omit showcase for exact fixture; use paper for light theme. The optional showcase is synthetic only. CI compares all three committed classic mobile SVGs byte-for-byte. The [integrated network](INTEGRATED_NETWORK.md) also provides adaptive portrait and native mobile GIF; use profile CLI to generate either. Final visual verification at 320–420px remains a release gate. [Gallery](DESIGN_GALLERY.md).
