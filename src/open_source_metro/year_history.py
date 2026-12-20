@@ -159,6 +159,7 @@ def select_public_repositories_by_time(names: list[str], maximum: int) -> list[s
 
 def collect_year(username: str, *, repos: list[str] | None = None, days: int = 365,
                  max_repos: int = 10, pages: int = 2, include_forks: bool = False,
+                 balanced_history: bool = False,
                  generated_at: datetime | None = None, client: PublicGitHub | None = None) -> dict:
     """Collect public, observed activity for owned/explicit repositories.
 
@@ -243,15 +244,38 @@ def collect_year(username: str, *, repos: list[str] | None = None, days: int = 3
                 query = {"state": "all", "sort": "created", "direction": "desc"}
             elif item_type == "issues":
                 query = {"state": "all", "creator": username, "sort": "created", "direction": "desc"}
-            responses, truncated = api.pages(endpoint + "/" + item_type, query,
-                                             max_pages=pages, allow_empty=item_type == "commits")
-            individual[item_type] = {"rows": responses, "possibly_truncated": truncated}
+            page_total = 0
+            if item_type == "commits" and balanced_history:
+                # Four equal time slices prevent the newest page from consuming
+                # the entire historical allowance. Bound each slice separately.
+                responses, truncated = [], False
+                windows = []
+                for index in range(4):
+                    start = since + (moment-since)*index/4
+                    end = since + (moment-since)*(index+1)/4
+                    scoped = dict(query, since=utc_z(start), until=utc_z(end))
+                    rows, capped = api.pages(endpoint + "/commits", scoped,
+                                             max_pages=pages, allow_empty=True)
+                    fetched = api.page_counts.get(endpoint + "/commits", 0)
+                    page_total += fetched
+                    windows.append({"from": utc_z(start), "to": utc_z(end),
+                                    "pages": fetched, "rows": len(rows), "possibly_truncated": capped})
+                    responses.extend(rows)
+                    truncated = truncated or capped
+                individual["commit_windows"] = windows
+            else:
+                responses, truncated = api.pages(endpoint + "/" + item_type, query,
+                                                 max_pages=pages, allow_empty=item_type == "commits")
+                page_total = api.page_counts.get(endpoint + "/" + item_type, 0)
+            individual[item_type] = {"rows": responses, "possibly_truncated": truncated, "pages": page_total}
             counts[item_type] = len(responses)
         manifests[name] = {"fetched": counts,
-                           "pages_fetched": {kind: api.page_counts.get(endpoint + "/" + kind, 0) for kind in EVENT_TYPES},
+                           "pages_fetched": {kind: individual[kind]["pages"] for kind in EVENT_TYPES},
                            "possibly_truncated": [kind for kind, meta in individual.items()
-                                                  if meta["possibly_truncated"]],
+                                                  if kind in EVENT_TYPES and meta["possibly_truncated"]],
                            "default_branch_only_commits": True}
+        if balanced_history:
+            manifests[name]["commit_windows"] = individual["commit_windows"]
         observed: list[dict] = []
         skipped = {"invalid_date": 0, "outside_window": 0, "duplicate_event": 0}
 
@@ -344,6 +368,8 @@ def collect_year(username: str, *, repos: list[str] | None = None, days: int = 3
             "discovery_exclusions": discovery_exclusions,
             "include_forks": include_forks,
             "pages_per_endpoint_maximum": pages,
+            "commit_time_slices": 4 if balanced_history else 1,
+            "commit_pages_per_repository_maximum": pages * (4 if balanced_history else 1),
             "per_repository": manifests,
             "possible_history_truncation": repo_cap or any(
                 entry["possibly_truncated"] for entry in manifests.values()),
@@ -371,11 +397,12 @@ def main() -> None:
     parser.add_argument("--max-repos", type=int, default=10)
     parser.add_argument("--pages", type=int, default=2, help="1-5 pages per endpoint per repository")
     parser.add_argument("--include-forks", action="store_true")
+    parser.add_argument("--balanced-history", action="store_true", help="Four bounded commit time slices; pages apply per slice")
     args = parser.parse_args()
     names = [s.strip() for s in args.repos.split(",")] if args.repos is not None else None
     snapshot = collect_year(args.username, repos=names, days=args.days,
                             max_repos=args.max_repos, pages=args.pages,
-                            include_forks=args.include_forks)
+                            include_forks=args.include_forks, balanced_history=args.balanced_history)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Saved {len(snapshot['activity'])} observed events across {len(snapshot['repositories'])} public repositories")

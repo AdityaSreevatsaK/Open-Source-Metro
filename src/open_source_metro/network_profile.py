@@ -48,16 +48,16 @@ def render_network(raw: dict, *, layout: str = "compact", theme: str = "midnight
     left = 26 if mobile else 35
     right = width-left
     x0, step, cell = (77, 22.6, 16) if mobile else (274, 19, 13)
-    day_y, day_step = (147, 19) if mobile else (137, 17)
+    day_y, day_step = (170, 19) if mobile else (128, 16)
     day_bottom = day_y + 6*day_step + cell
     calendar_legend = day_bottom+23
-    route_heading = calendar_legend+35
-    lane_first = route_heading+(57 if mobile else 36)
-    lane_step = 66 if mobile else 39
-    route_bottom = lane_first + max(0, len(routes)-1)*lane_step + (22 if routes else 10)
-    shared_y = route_bottom+24
-    footer = shared_y+36
-    height = footer+(48 if mobile else 37)
+    route_heading = calendar_legend+29
+    lane_first = route_heading+(55 if mobile else 28)
+    lane_step = 63 if mobile else 30
+    route_bottom = lane_first + max(0, len(routes)-1)*lane_step + (14 if routes else 10)
+    shared_y = route_bottom+19
+    footer = shared_y+30
+    height = footer+(48 if mobile else 29)
     center = lambda w: x0+w*step+cell/2
     coactive = Counter(w for route in routes for w in route["weeks"])
     counts = [v for d,v in (official or {}).items() if p["start"] <= d <= p["today"] and v>0]
@@ -87,11 +87,11 @@ def render_network(raw: dict, *, layout: str = "compact", theme: str = "midnight
     ]
     if mobile:
         out += [_text(left,92,metrics,"metric",fill=t["text"]),
-                _text(right,92,route_metrics,"label","end",t["muted"])]
+                _text(left,111,route_metrics,"label",fill=t["muted"])]
     else:
         out += [_text(right,49,metrics,"metric","end",t["text"]),
                 _text(right,69,route_metrics,"label","end",t["muted"])]
-    panel_y = 105 if mobile else 94
+    panel_y = 129 if mobile else 88
     out += [
         f'<rect x="{left}" y="{panel_y}" width="{right-left}" height="{shared_y+17-panel_y}" rx="13" fill="{t["surface"]}" stroke="{t["rule"]}"/>',
         _text(left+13,panel_y+17,"CONTRIBUTION CALENDAR","tag",fill=t["muted"]),
@@ -130,7 +130,10 @@ def render_network(raw: dict, *, layout: str = "compact", theme: str = "midnight
     legend = "Outlined = unknown · filled blank = zero" if official is not None else "Blank = unobserved, not confirmed inactivity"
     out.append(_text(left+13,calendar_legend,legend,"label",fill=t["muted"]))
     if not mobile:
-        out.append(_text(right-13,calendar_legend,"LOW  ·  CONTRIBUTION INTENSITY  ·  HIGH","tag","end",t["muted"]))
+        out.append(_text(right-132,calendar_legend,"LOW","tag","end",t["muted"]))
+        for i,colour in enumerate(t["greens"]):
+            out.append(f'<rect x="{right-124+i*19}" y="{calendar_legend-10}" width="14" height="11" rx="2" fill="{colour}"/>')
+        out.append(_text(right-13,calendar_legend,"HIGH","tag","end",t["muted"]))
     out += [
         f'<line x1="{left+13}" x2="{right-13}" y1="{calendar_legend+12}" y2="{calendar_legend+12}" stroke="{t["rule"]}"/>',
         _text(left+13,route_heading,"PROJECT ROUTES","tag",fill=t["text"]),
@@ -152,10 +155,7 @@ def render_network(raw: dict, *, layout: str = "compact", theme: str = "midnight
         out.append(_text(left+24,label_y+1,f"{i+1:02}","tag","middle",t["bg"] if theme=="midnight" else "#FFFFFF"))
         for j,line in enumerate(lines):
             out.append(_text(label_x,label_y+12*j,line,"name",fill=t["text"]))
-        if mobile:
-            out.append(_text(right-12,label_y+1,f"{len(route['weeks'])}w","label","end",t["muted"]))
-        else:
-            out.append(_text(right-12,y+4,f"{len(route['weeks'])}w","label","end",t["muted"]))
+        out.append(_text(right-12,label_y+1 if mobile else y+4,f"{len(route['weeks'])}w","label","end",t["muted"]))
         # Schematic gaps are dotted, consecutive observed weeks are solid.
         for a,b in zip(route["weeks"],route["weeks"][1:]):
             dash = ' stroke-dasharray="3 5" opacity=".65"' if b-a>1 else ""
@@ -163,7 +163,7 @@ def render_network(raw: dict, *, layout: str = "compact", theme: str = "midnight
         for stop in route["stations"]:
             week,kind = stop["week"],stop["kind"]
             x = center(week)
-            out.append(f'<g class="network-station" data-week="{week}" data-repo="{_e(fullname)}" data-kind="{kind}"><title>{_e(fullname)}: {_e(kind)}, {stop["events"]} observed events; {_e(", ".join(stop["ids"]))}</title>')
+            out.append(f'<g class="network-station" data-week="{week}" data-repo="{_e(fullname)}" data-kind="{kind}" data-x="{x:.2f}" data-y="{y}" data-route-index="{i}"><title>{_e(fullname)}: {_e(kind)}, {stop["events"]} observed events; {_e(", ".join(stop["ids"]))}</title>')
             if kind=="release":
                 out.append(f'<path d="M{x:.2f} {y-6}l6 6 -6 6 -6 -6Z" fill="{colour}" stroke="{t["surface"]}" stroke-width="1.2"/>')
             else:
@@ -180,6 +180,8 @@ def render_network(raw: dict, *, layout: str = "compact", theme: str = "midnight
             out.append(f'<g class="network-interchange" data-week="{w}" data-repos="{n}"><title>{n} repositories have observed events in this week; not a project dependency</title><circle cx="{x:.2f}" cy="{shared_y}" r="4.3" fill="{t["surface"]}" stroke="{t["muted"]}" stroke-width="1.5"/><circle cx="{x:.2f}" cy="{shared_y}" r="1.6" fill="{t["muted"]}"/></g>')
     if not mobile:
         out.append(_text(left+13,shared_y+4,"SHARED ACTIVITY WEEKS","tag",fill=t["muted"]))
+    else:
+        out.append(_text(left+10,shared_y+4,"Shared","label",fill=t["muted"]))
     out.append(_text(left,footer,"Shared weeks ≠ dependencies · dotted rail = gap","label",fill=t["muted"]))
     range_text = f"{p['start']:%d %b %Y} – {p['today']:%d %b %Y}"
     omissions = f"{p['omitted_repos']} unrouted repos · {p['omitted_events']} outside window"

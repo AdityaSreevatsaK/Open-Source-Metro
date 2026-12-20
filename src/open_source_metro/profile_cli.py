@@ -69,13 +69,13 @@ def exportable_snapshot(data: dict) -> dict:
             "complete_contribution_history", "public_repositories_only", "selection",
             "included_repositories", "repository_discovery_possibly_truncated", "requests",
             "retries", "repository_discovery_pages", "discovery_exclusions", "include_forks",
-            "pages_per_endpoint_maximum", "possible_history_truncation", "limitations",
+            "pages_per_endpoint_maximum", "commit_time_slices", "commit_pages_per_repository_maximum", "possible_history_truncation", "limitations",
             "api_events_supplied", "mapped_events", "skipped_by_reason", "pages_fetched",
             "possibly_truncated", "notes"))
         if isinstance(coverage.get("per_repository"), dict):
             result["_coverage"]["per_repository"] = {
                 name: pick(row, ("fetched", "pages_fetched", "possibly_truncated",
-                                 "default_branch_only_commits", "mapped", "skipped_event_candidates",
+                                 "default_branch_only_commits", "commit_windows", "mapped", "skipped_event_candidates",
                                  "first_observed_at", "last_observed_at"))
                 for name, row in coverage["per_repository"].items()
                 if repository_valid(name) and isinstance(row, dict)}
@@ -184,6 +184,8 @@ def main(argv=None) -> None:
     parser.add_argument("--max-repos", type=int, default=10)
     parser.add_argument("--pages", type=int, default=2)
     parser.add_argument("--include-forks", action="store_true")
+    parser.add_argument("--balanced-history", action="store_true", help="Fetch four commit time slices, each with the configured page cap")
+    parser.add_argument("--animate", action="store_true", help="Generate an optional integrated network GIF alongside static SVGs")
     parser.add_argument("--layout", choices=("compact", "mobile", "both"), default="both")
     parser.add_argument("--theme", choices=("midnight", "paper"), default="midnight")
     parser.add_argument("--design", choices=("classic", "network"), default="classic", help="Opt-in integrated metro network candidate")
@@ -194,15 +196,17 @@ def main(argv=None) -> None:
         parser.error("--featured must contain one to five unique repository names")
     if args.require_calendar and (args.input or not os.getenv("GITHUB_TOKEN")):
         parser.error("--require-calendar requires --username and GITHUB_TOKEN")
+    if args.animate and args.design != "network":
+        parser.error("--animate requires --design network")
     if args.input:
-        if args.repos or args.include_forks:
+        if args.repos or args.include_forks or args.balanced_history:
             parser.error("--repos and --include-forks require --username")
         data = json.loads(args.input.read_text(encoding="utf-8"))
     else:
         repos = [name.strip() for name in args.repos.split(",")] if args.repos is not None else None
         data = collect_year(args.username, repos=repos, days=args.days,
                             max_repos=args.max_repos, pages=args.pages,
-                            include_forks=args.include_forks)
+                            include_forks=args.include_forks, balanced_history=args.balanced_history)
         if os.getenv("GITHUB_TOKEN"):
             # Official GitHub profile daily totals complement, never replace,
             # the separately verified public repository event ledger.
@@ -212,6 +216,11 @@ def main(argv=None) -> None:
             print("NOTE: No GITHUB_TOKEN: calendar shows only sampled public repository events.")
     files = export_profile(data, args.output, layout=args.layout,
                            theme=args.theme, featured=featured, design=args.design)
+    if args.animate:
+        from .network_replay import render_gif
+        selected = select_repositories(data, featured)
+        for layout in (("compact", "mobile") if args.layout == "both" else (args.layout,)):
+            files.append(render_gif(selected, args.output / f"profile-{layout}.gif", layout=layout, theme=args.theme))
     for file in files:
         print(file)
     if data.get("_calendar") is not None:
