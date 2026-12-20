@@ -72,14 +72,15 @@ def parse_calendar(value: object, username: str) -> dict:
             days.append({"date": stamp, "count": count})
     if len(days) > MAX_DAYS:
         raise ValueError("Contribution calendar exceeds expected date range")
-    if sum(day["count"] for day in days) != total:
-        raise ValueError("GitHub calendar daily counts do not reconcile with total")
+    daily_total = sum(day["count"] for day in days)
     days.sort(key=lambda d: d["date"])
     return {
         "provider": "github-graphql",
         "kind": "github-profile-visible-contributions",
         "username": user["login"],
         "total_contributions": total,
+        "daily_total_contributions": daily_total,
+        "reconciliation": "matched" if daily_total == total else "mismatch",
         "days": days,
         "scope_note": (
             "GitHub profile-visible daily contribution totals. Some accounts may "
@@ -92,7 +93,7 @@ def parse_calendar(value: object, username: str) -> dict:
 
 def fetch_contribution_calendar(username: str, *, generated_at: datetime | None = None,
                                 token: str | None = None, opener=None) -> dict:
-    """Fetch official GitHub GraphQL day counts with a single fixed-host POST.
+    """Fetch GitHub GraphQL day counts, retrying a discrepant aggregate once.
 
     Requires a GitHub API token, which stays in the request header and is not
     written into the returned calendar JSON or generated SVG.
@@ -120,23 +121,27 @@ def fetch_contribution_calendar(username: str, *, generated_at: datetime | None 
                  "User-Agent": "open-source-metro-profile-calendar/0.1"},
         method="POST",
     )
-    try:
-        with (opener or no_redirect_open)(request, timeout=20) as response:
-            raw = response.read(MAX_BYTES + 1)
-    except (HTTPError, URLError, TimeoutError, OSError):
-        raise RuntimeError("GitHub GraphQL contribution-calendar request failed") from None
-    if len(raw) > MAX_BYTES:
-        raise ValueError("GitHub contribution-calendar response too large")
-    try:
-        decoded = json.loads(raw.decode("utf-8"))
-    except (ValueError, UnicodeError) as exc:
-        raise ValueError("Malformed GraphQL calendar response") from exc
-    if not isinstance(decoded, dict) or decoded.get("errors"):
-        raise RuntimeError("GitHub GraphQL contribution-calendar query was rejected")
-    result = parse_calendar(decoded, username)
-    result["window_from"] = begin.isoformat().replace("+00:00", "Z")
-    result["window_to"] = now.isoformat().replace("+00:00", "Z")
-    validate_window(result, [date.fromisoformat(day["date"]) for day in result["days"]])
+    for attempt in range(2):
+        try:
+            with (opener or no_redirect_open)(request, timeout=20) as response:
+                raw = response.read(MAX_BYTES + 1)
+        except (HTTPError, URLError, TimeoutError, OSError):
+            raise RuntimeError("GitHub GraphQL contribution-calendar request failed") from None
+        if len(raw) > MAX_BYTES:
+            raise ValueError("GitHub contribution-calendar response too large")
+        try:
+            decoded = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeError) as exc:
+            raise ValueError("Malformed GraphQL calendar response") from exc
+        if not isinstance(decoded, dict) or decoded.get("errors"):
+            raise RuntimeError("GitHub GraphQL contribution-calendar query was rejected")
+        result = parse_calendar(decoded, username)
+        result["window_from"] = begin.isoformat().replace("+00:00", "Z")
+        result["window_to"] = now.isoformat().replace("+00:00", "Z")
+        validate_window(result, [date.fromisoformat(day["date"]) for day in result["days"]])
+        if result["reconciliation"] == "matched" or attempt == 1:
+            break
+
     return result
 
 
@@ -206,7 +211,15 @@ def normalise_calendar_for_snapshot(raw: dict, snapshot: dict) -> dict[date, int
         if day.isoformat() != stamp or day in result:
             raise ValueError("Duplicate or noncanonical calendar date")
         result[day] = amount
-    if sum(result.values()) != total:
+    daily_total = sum(result.values())
+    # Old snapshots never declared a provider discrepancy. Keep their strict
+    # validation; newer snapshots must truthfully account for both totals.
+    if "daily_total_contributions" in value or "reconciliation" in value:
+        declared = value.get("daily_total_contributions")
+        expected = "matched" if daily_total == total else "mismatch"
+        if type(declared) is not int or declared != daily_total or value.get("reconciliation") != expected:
+            raise ValueError("Inconsistent calendar reconciliation metadata")
+    elif daily_total != total:
         raise ValueError("Calendar daily counts do not reconcile with total")
     validate_window(value, result)
     if snapshot.get("generated") is not None and any(day > snapshot["generated"].date() for day in result):

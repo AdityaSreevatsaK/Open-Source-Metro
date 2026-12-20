@@ -78,7 +78,7 @@
 
 - [ ] Explicit owner approval for public account and repository scope; no private repository identifiers or credentials.
 - [ ] Successful dispatch of the reviewed commit; inspect source JSON, coverage, README snippet and both SVG layouts.
-- [ ] Independently reconcile returned calendar days and aggregate; independently sample public route events against source URLs.
+- [ ] Verify returned daily sum, provider aggregate and explicit reconciliation status (including a warning if they differ); independently sample public route events against source URLs.
 - [ ] Confirm unknown dates are outlined, zero dates are returned zeros, and REST counts are never added to GraphQL totals.
 - [ ] Review both themes at desktop and 320–420 px widths; verify keyboard replay, reduced motion, and image proxy behaviour.
 - [ ] No real-account artefacts committed, no profile changes and no release until explicitly approved.

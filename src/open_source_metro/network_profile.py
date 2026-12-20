@@ -40,6 +40,7 @@ def render_network(raw: dict, *, layout: str = "compact", theme: str = "midnight
     mobile = layout == "mobile"
     p = mobile_plan(raw) if mobile else compact_plan(raw)
     official = normalise_calendar_for_snapshot(raw, p["snap"])
+    mismatch = official is not None and raw["_calendar"].get("reconciliation") == "mismatch"
     t = COLOURS[theme]
     routes = p["routes"]
     demo = p["snap"]["source"] == "demo"
@@ -65,6 +66,9 @@ def render_network(raw: dict, *, layout: str = "compact", theme: str = "midnight
     provenance = ("GITHUB PROFILE COUNTS · PARTIAL PUBLIC ROUTES" if official is not None else
                   "SYNTHETIC DEMONSTRATION · NOT REAL ACTIVITY" if demo else "OBSERVED PUBLIC EVENTS · PARTIAL HISTORY")
     metrics = (f"{total:,} GitHub contributions" if official is not None else f"{total:,} observed units")
+    if mismatch:
+        provenance = "DAILY SUM ≠ API TOTAL · PUBLIC ROUTES PARTIAL"
+        metrics = f"{total:,} returned day counts"
     route_metrics = f"{len(p['events']):,} public events · {len(routes)} routes" if not demo else f"{len(p['events']):,} demo events · {len(routes)} routes"
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="network-title network-desc" data-design="network">',

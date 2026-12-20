@@ -57,7 +57,7 @@ def exportable_snapshot(data: dict) -> dict:
             row["url"] = safe_url(row["url"])
     calendar = data.get("_calendar")
     if isinstance(calendar, dict):
-        result["_calendar"] = pick(calendar, ("provider", "kind", "username", "total_contributions", "window_from", "window_to", "scope_note"))
+        result["_calendar"] = pick(calendar, ("provider", "kind", "username", "total_contributions", "daily_total_contributions", "reconciliation", "window_from", "window_to", "scope_note"))
         result["_calendar"]["days"] = [pick(day, ("date", "count")) for day in calendar["days"]]
     selection = data.get("_selection")
     if isinstance(selection, dict):
@@ -134,6 +134,13 @@ def export_profile(snapshot: dict, output: Path, *, layout: str = "both",
     observed_weeks = {(day - window_start).days // 7 for day in observed_days}
     observed_range = (f"{observed_days[0].isoformat()} to {observed_days[-1].isoformat()}"
                       if observed_days else "No events in the displayed annual window")
+    discrepancy_note = ""
+    if calendar is not None and data["_calendar"].get("reconciliation") == "mismatch":
+        provider_total = data["_calendar"]["total_contributions"]
+        daily_total = data["_calendar"]["daily_total_contributions"]
+        discrepancy_note = (f"**GitHub calendar discrepancy:** the provider reports {provider_total:,} aggregate contributions; "
+                            f"the returned daily counts sum to {daily_total:,}. The SVGs show only the sum of returned days "
+                            "within their own displayed windows. Neither provider value was altered; the cause is unverified.")
     text = [
         "# Open Source Metro | Generated profile assets",
         "",
@@ -143,6 +150,7 @@ def export_profile(snapshot: dict, output: Path, *, layout: str = "both",
         (f"**GitHub profile calendar:** {calendar_total} displayed GitHub contribution units on {len(observed_days)} days in {len(observed_weeks)} of 53 weeks."
          if calendar is not None else
          f"**Source event coverage:** {len(observed)} observed public events on {len(observed_days)} days in {len(observed_weeks)} of 53 weeks."),
+        discrepancy_note,
         (f"**Public project routes:** {len(observed)} recorded public repository events; project routes are not a breakdown of the GitHub contribution totals."
          if calendar is not None else
          "Up to five featured project routes; all validated events contribute to the source-event calendar."),
@@ -224,6 +232,8 @@ def main(argv=None) -> None:
     for file in files:
         print(file)
     if data.get("_calendar") is not None:
+        if data["_calendar"].get("reconciliation") == "mismatch":
+            print("WARNING: GitHub provider aggregate differs from returned daily sum; see README_SNIPPET.md and source-snapshot.json.")
         print("Day squares: GitHub's profile-visible contributions. Metro routes: partial public event history.")
     else:
         print("Partial source-event snapshot only. This is NOT GitHub's full contribution calendar.")
