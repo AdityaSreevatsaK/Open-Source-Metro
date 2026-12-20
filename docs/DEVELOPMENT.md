@@ -32,7 +32,7 @@ Use `--theme paper` on profile/HTML commands for the light theme. Open generated
 | Workflow | Trigger and permissions | Checks / output |
 |---|---|---|
 | [ci.yml](../.github/workflows/ci.yml) | master push, PR, manual; contents read | Ubuntu/Windows × Python 3.11/3.12; full unittest; byte comparisons of Atlas (3), Living Network (5 SVG/HTML), classic compact (3), mobile (3); classic GIF header/dimensions/size; offline profile provenance |
-| [network-replay-ci.yml](../.github/workflows/network-replay-ci.yml) | PR / master push matching network/CLI/workflow paths; contents read | Ubuntu Python 3.11, animation extra, actual synthetic desktop/mobile GIF checks (<3 MB, width 850/460, frame count, loop and 2.2s final hold); 7-day synthetic artefact |
+| [network-replay-ci.yml](../.github/workflows/network-replay-ci.yml) | PR / master push matching source/test/example/package/workflow paths, manual; contents read | Ubuntu Python 3.11, animation extra, actual synthetic desktop/mobile GIF checks (<3 MB, width 850/460, frame count, loop and 2.2s final hold); no routine upload; optional manual synthetic preview, 1-day retention |
 | [generate-public-profile.yml](../.github/workflows/generate-public-profile.yml) | manual only, contents read; ephemeral github.token for live APIs | bounded public collection, GraphQL required, chosen SVG/GIF layouts, coverage JSON and embed instructions, 7-day artefact; 12-minute job timeout |
 
 Actions pinned by commit. CI is synthetic/mock-only (dependency installation may use network). There is no deployment pipeline, scheduler, profile write or automated release. Owner preview publication was a reviewed one-off copy; see [history](PROJECT_HISTORY.md). No assumption that a workflow is currently enabled or that the current SHA passed.
@@ -59,3 +59,5 @@ Actions pinned by commit. CI is synthetic/mock-only (dependency installation may
 | Expired artefact | Seven-day retention; rerun only with approved scope or use reviewed committed images |
 
 For run failures, retrieve job/step logs and preserve the first actionable error, redact credentials. [History](PROJECT_HISTORY.md) records prior lessons; [status](STATUS.md) records dated evidence.
+
+See [Actions housekeeping](ACTIONS_HOUSEKEEPING.md) for retention, concurrency, cache and safe deletion policy. Manual profile generation retains its seven-day downloadable deliverable; ordinary CI uploads nothing.

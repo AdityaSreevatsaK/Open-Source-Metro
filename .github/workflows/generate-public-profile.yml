@@ -68,11 +68,16 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
-      - name: Install offline renderer
-        run: python -m pip install -e .
-      - name: Install optional GIF dependencies
-        if: inputs.design == 'network-replay'
-        run: python -m pip install -e ".[animation]"
+      - name: Install selected renderer
+        env:
+          INPUT_DESIGN: ${{ inputs.design }}
+        shell: bash
+        run: |
+          if [[ "$INPUT_DESIGN" == "network-replay" ]]; then
+            python -m pip install --no-cache-dir -e ".[animation]"
+          else
+            python -m pip install --no-cache-dir -e .
+          fi
       - name: Fetch bounded public source and generate SVGs
         shell: python
         env:
@@ -112,7 +117,7 @@ jobs:
           if os.environ["INPUT_BALANCED"].lower() == "true":
               args.append("--balanced-history")
           main(args)
-      - name: Upload generated SVGs and coverage record
+      - name: Upload requested profile deliverable
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: open-source-metro-public-profile
