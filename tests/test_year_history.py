@@ -144,6 +144,22 @@ class YearHistoryTests(unittest.TestCase):
         self.assertTrue(snapshot["_coverage"]["possible_history_truncation"])
         self.assertIn("commits",snapshot["_coverage"]["per_repository"]["demo-dev/aurora"]["possibly_truncated"])
 
+    def test_balanced_commits_use_four_time_windows_and_deduplicate(self):
+        fake = FakeAPI()
+        snap = collect_year("demo-dev", generated_at=AT, balanced_history=True,
+                            pages=1, client=PublicGitHub(opener=fake))
+        calls = [parse_qs(urlsplit(u).query) for u in fake.urls if "/commits?" in u]
+        self.assertEqual(len(calls), 4)
+        self.assertEqual(len({q["since"][0] for q in calls}), 4)
+        for a,b in zip(calls, calls[1:]):
+            self.assertEqual(a["until"], b["since"])
+        self.assertEqual(len([e for e in snap["activity"] if e["kind"]=="commit"]), 1)
+        c = snap["_coverage"]
+        self.assertEqual(c["commit_time_slices"], 4)
+        m = c["per_repository"]["demo-dev/aurora"]
+        self.assertEqual(m["pages_fetched"]["commits"], 4)
+        self.assertEqual(len(m["commit_windows"]), 4)
+
     def test_short_retry_after_is_bounded(self):
         from unittest.mock import patch
         attempts = []

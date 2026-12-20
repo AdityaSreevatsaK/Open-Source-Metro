@@ -72,6 +72,29 @@ class NetworkProfileTests(unittest.TestCase):
             self.assertIsNone(index["2026-11-13"].get("data-count"))
             self.assertEqual(index["2026-11-13"].get("data-calendar-status"), "unknown")
 
+    def test_mobile_metrics_have_separate_baselines(self):
+        root = ET.fromstring(render_network(fixture(), layout="mobile"))
+        total = next(e for e in root.iter() if (e.text or "").endswith("observed units"))
+        routes = next(e for e in root.iter() if "demo events" in (e.text or ""))
+        self.assertGreaterEqual(float(routes.get("y"))-float(total.get("y")), 18)
+
+    def test_replay_only_reveals_observed_stations_and_segments(self):
+        from open_source_metro.network_replay import frame_svg
+        for layout in ("compact", "mobile"):
+            svg = render_network(fixture(), layout=layout)
+            last = 15 if layout == "mobile" else 52
+            for week in (0, last//2, last):
+                root = ET.fromstring(frame_svg(svg, week, layout=layout))
+                stations = [x for x in root.iter() if x.get("class")=="network-station"]
+                for s in stations:
+                    self.assertEqual(s.get("visibility")=="hidden", int(s.get("data-week"))>week)
+                for rail in (x for x in root.iter() if x.get("class")=="network-track"):
+                    self.assertEqual(rail.get("visibility")=="hidden", int(rail.get("data-to-week"))>week)
+                for train in (x for x in root.iter() if x.get("class")=="network-train"):
+                    expected = max(int(s.get("data-week")) for s in stations
+                                   if s.get("data-repo")==train.get("data-repo") and int(s.get("data-week"))<=week)
+                    self.assertEqual(int(train.get("data-week")), expected)
+
     def test_opt_in_export(self):
         with TemporaryDirectory() as tmp:
             export_profile(fixture(), Path(tmp), design="network")
