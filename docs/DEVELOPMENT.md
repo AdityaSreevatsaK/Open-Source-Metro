@@ -1,135 +1,61 @@
-# Development guide
+# Development and operations
 
-## Supported baseline
+Python 3.11+; Windows PowerShell first, Linux CI also tested. macOS is expected to work with Python but is not in the CI matrix. Use the standard library for baseline work. No WSL, Node, Docker or token needed offline.
 
-- Python **3.11+**.
-- Windows 10/11 PowerShell and PyCharm supported without WSL; Linux/macOS work with \`python\` instead of \`py -3\`.
-- Runtime: Python standard library, deterministic SVG output.
-- Installation/build: setuptools through \`pyproject.toml\`.
-- GitHub Actions: Ubuntu and Windows on Python 3.11/3.12, no secrets, no paid API calls.
+## Setup
 
-## First checkout on Windows
-
-\`\`\`powershell
+```powershell
 git clone https://github.com/AdityaSreevatsaK/Open-Source-Metro.git
 cd Open-Source-Metro
-
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e .
 python -m unittest discover -s tests -v
-python -m open_source_metro --input examples/demo-activity.json --output output
-Start-Process output\atlas-midnight-showcase.svg
-\`\`\`
+```
 
-If PowerShell blocks local activation, run \`.\.venv\Scripts\python.exe\` directly rather than changing system execution policy.
+On Unix: `python3 -m venv .venv`, `. .venv/bin/activate`. If activation is blocked, use the venv interpreter directly. In PyCharm select the venv and install editable package.
 
-### Linux / macOS
+## Run locally (synthetic fixtures)
 
-\`\`\`bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -e .
-python -m unittest discover -s tests -v
-python -m open_source_metro --input examples/demo-activity.json --output output
-\`\`\`
+```sh
+python -m open_source_metro --input examples/demo-activity.json --output output/atlas
+python -m open_source_metro.living_network --input examples/demo-activity.json --output output/living --showcase
+python -m open_source_metro.profile_cli --input examples/demo-activity.json --design network --layout both --theme midnight --output output/profile
+python -m pip install -e ".[animation]"
+python -m open_source_metro.profile_cli --input examples/demo-activity.json --design network --animate --output output/replay
+```
 
-## PyCharm
+Use `--theme paper` on profile/HTML commands for the light theme. Open generated HTML locally, not via GitHub README. The Atlas generate command includes demo expansion; use `renderer.render(raw, theme)` or the profile CLI for real input. Never call synthetic expansion on GitHub data. See [collection guide](YEAR_HISTORY_AND_SELF_SERVICE.md) for live flags.
 
-1. Open repository root.
-2. Configure a Python 3.11+ interpreter under project settings, preferably \`.venv\`.
-3. Install project in editable mode using terminal \`python -m pip install -e .\`.
-4. Mark \`src\` as Sources Root only if required by the IDE; it should work without this after installation.
-5. Run \`tests/\` as a Python \`unittest\` directory and \`open_source_metro\` as a module.
-6. Keep generated \`output/\` untracked.
+## CI/CD
 
-## CLI and programmatic API
+| Workflow | Trigger and permissions | Checks / output |
+|---|---|---|
+| [ci.yml](../.github/workflows/ci.yml) | master push, PR, manual; contents read | Ubuntu/Windows × Python 3.11/3.12; full unittest; byte comparisons of Atlas (3), Living Network (5 SVG/HTML), classic compact (3), mobile (3); classic GIF header/dimensions/size; offline profile provenance |
+| [network-replay-ci.yml](../.github/workflows/network-replay-ci.yml) | PR / master push matching network/CLI/workflow paths; contents read | Ubuntu Python 3.11, animation extra, actual synthetic desktop/mobile GIF checks (<3 MB, width 850/460, frame count, loop and 2.2s final hold); 7-day synthetic artefact |
+| [generate-public-profile.yml](../.github/workflows/generate-public-profile.yml) | manual only, contents read; ephemeral github.token for live APIs | bounded public collection, GraphQL required, chosen SVG/GIF layouts, coverage JSON and embed instructions, 7-day artefact; 12-minute job timeout |
 
-\`\`\`powershell
-python -m open_source_metro --input examples/demo-activity.json --output output
-open-source-metro --input examples/demo-activity.json --output output
-\`\`\`
+Actions pinned by commit. CI is synthetic/mock-only (dependency installation may use network). There is no deployment pipeline, scheduler, profile write or automated release. Owner preview publication was a reviewed one-off copy; see [history](PROJECT_HISTORY.md). No assumption that a workflow is currently enabled or that the current SHA passed.
 
-The command writes:
-- \`atlas-midnight-fixture.svg\`: exactly the original sample events.
-- \`atlas-midnight-showcase.svg\`: fixture plus explicitly artificial, deterministic illustration activity.
-- \`atlas-parchment-showcase.svg\`: same illustration activity with a second theme.
+## Testing and review
 
-**Caution:** \`generate()\` currently includes showcase outputs even when given a custom source. For \`source="github"\`, showcase expansion deliberately raises \`ValueError\`; render a single real snapshot directly using \`render(data, theme)\` or use the implemented `python -m open_source_metro.profile_cli --input snapshot.json --output output/profile --layout both` for compact and mobile exports. Never bypass this restriction.
+- Full unit suite is authoritative; inspect exact comparison commands in CI, regenerate only affected reviewed synthetic assets from identical inputs and review differences. Do not overwrite owner images. Tests should cover malformed input, escaping, UTC boundaries, duplicate records, unknown dates, discrepancy metadata, pagination and deterministic output.
+- Run integrated GIF smoke when animation, layout or dependency behaviour changes. Pixel bytes can differ across environments; check structure, dimensions, size, frame/hold and source-backed chronology.
+- For visual changes compare actual dark/light images, sparse/dense inputs and mobile widths. For browser replay open local HTML and check play/pause, speed, restart, week scrubber, repository filter, ledger, keyboard, focus and reduced motion. Verify GitHub image embedding separately.
+- Use focused branches/PRs and exact SHA validation per [AGENTS](../AGENTS.md). No release on green tests alone.
 
-Programmatic use:
+## Troubleshooting
 
-\`\`\`python
-import json
-from pathlib import Path
-from open_source_metro import render, normalise
+| Symptom | Inspect / action |
+|---|---|
+| Module not found | Active interpreter, editable install |
+| CairoSVG import/native Cairo problem | Install animation extra and OS Cairo if needed; static SVG requires neither |
+| Almost empty year or short routes | Timestamp, repo discovery, source date ranges, cap/truncation and max-five route selection; do not invent activity |
+| GraphQL missing token/rejected | Read-only token, fixed endpoint, identity, provider errors. Local CLI without token is REST-only; manual requires calendar |
+| Aggregate differs from daily sum | Check reconciliation metadata and warning; retry once already implemented. Never force equality |
+| REST rate limit/time budget | Coverage/request limits, Retry-After, smaller scope; no uncontrolled retries |
+| CI drift | Check failing step and exact head; regenerate intended synthetic assets, not a blanket update |
+| GIF too large | Use smaller frame count through render_gif, preserve final hold and static fallback |
+| Expired artefact | Seven-day retention; rerun only with approved scope or use reviewed committed images |
 
-raw = json.loads(Path("examples/demo-activity.json").read_text(encoding="utf-8"))
-validated = normalise(raw)
-svg = render(raw, theme="midnight")
-Path("output/example.svg").parent.mkdir(exist_ok=True)
-Path("output/example.svg").write_text(svg, encoding="utf-8")
-\`\`\`
-
-\`normalise\` takes raw JSON dictionaries. \`render\` likewise accepts raw v1 JSON and validates internally. Do not feed a pre-normalised dictionary into \`render\` unless you add explicit support.
-
-## Testing and reproducibility
-
-Full unit suite:
-
-\`\`\`powershell
-python -m unittest discover -s tests -v
-\`\`\`
-
-Check the three generated assets against committed previews:
-
-\`\`\`powershell
-python -m open_source_metro --input examples/demo-activity.json --output output
-@('atlas-midnight-fixture.svg','atlas-midnight-showcase.svg','atlas-parchment-showcase.svg') | ForEach-Object {
-  $name = $_
-  if ((Get-FileHash "assets\$name" -Algorithm SHA256).Hash -ne (Get-FileHash "output\$name" -Algorithm SHA256).Hash) {
-    throw "Preview mismatch: $name"
-  }
-}
-\`\`\`
-
-The GitHub Actions matrix performs the same byte comparison and unit tests. **Do not claim CI passed until the latest workflow status is actually verified.**
-
-### Expected regression classes
-
-- Date semantics: UTC, Sunday/Saturday positions, 53-week grid, snapshot cut-off.
-- Malformed data: schema, unknown kind, missing repo, invalid counts, conflicting IDs, unsafe text/URLs.
-- Empty and one-station charts.
-- Five straight service lanes with source-backed week markers.
-- Repository terminal provenance, event omissions and 240-event day boundaries.
-- Demo-only synthetic expansion, stable seeds and original fixture fidelity.
-- Exact SVG reproducibility, accessible \`title\` and \`desc\`, light/dark output.
-
-## Changing visuals safely
-
-1. Capture a before-render image, not just SVG text.
-2. Explain what users should understand faster after the change.
-3. Preserve calendar grammar and straight five-lane tracks unless the owner approves a new direction.
-4. Add tests for route semantics and XML validity.
-5. Regenerate \`assets/*.svg\` from the committed fixture.
-6. Compare full-width and narrow-width previews, midnight and parchment.
-7. Update README alt text and design notes.
-8. Include screenshot/previews and trade-offs in the PR.
-
-Avoid mechanical code cleanup that changes visual output without a deliberate design goal.
-
-## Dependencies and tooling
-
-No Node.js, Docker, WSL, browser automation, secrets or external API are required for baseline development. Adding them to the core path requires a concrete, measured benefit and clear installation steps. Do not add GitHub tokens to examples or workflows.
-
-## Common problems
-
-- \`ModuleNotFoundError: open_source_metro\`: run \`python -m pip install -e .\` in your active interpreter.
-- Blank/empty calendar: inspect \`generated_at\` and whether activity lies within the 53-week window. Empty does not prove zero GitHub contributions.
-- Incomplete repo coverage: only five featured repositories are currently shown; this is disclosed visually.
-- Static SVG does not animate in GitHub: that is expected. Do not depend on inline SVG animation in README.
-- Comparison fails after a design change: regenerate, inspect and commit all three changed previews with tests.
-
-## Profile and replay verification
-
-Run `python -m unittest discover -s tests -v` and follow every deterministic preview comparison in `.github/workflows/ci.yml`. Use `python -m open_source_metro.profile_cli --input examples/demo-activity.json --output output/profile --layout both --theme midnight` and repeat with paper. Generate the Living Network HTML with `python -m open_source_metro.living_network --input examples/demo-activity.json --output output/replay`. Open it locally and test playback, pause, restart, speed, week slider, filters, keyboard navigation and reduced motion at desktop and mobile widths. Check GitHub README image proxy separately. Real-account workflow dispatch needs explicit owner approval; routine CI must remain offline.
+For run failures, retrieve job/step logs and preserve the first actionable error, redact credentials. [History](PROJECT_HISTORY.md) records prior lessons; [status](STATUS.md) records dated evidence.

@@ -1,35 +1,19 @@
-## Why is this change needed?
+## Purpose and scope
 
-Describe the user-facing problem and how a first-time viewer benefits.
+What user-visible or maintenance problem does this solve? Identify baseline SHA, affected modules and decisions.
 
-## What changed?
+## Implementation and provenance
 
-Describe exact data, code, visual and documentation changes. Include filenames and examples.
+Describe changes, source/data/privacy implications, compatibility and any changed synthetic assets. No unapproved owner images or raw snapshots.
 
-## Source / privacy / provenance impact
+## Verification
 
-- [ ] Still no private data or secret tokens
-- [ ] Real versus synthetic activity is labelled correctly
-- [ ] No events, relationships or counts are invented
-- [ ] Omissions, data caps and snapshot coverage remain truthful
+- [ ] Current code, branch state, related PRs and relevant docs inspected.
+- [ ] Relevant unit tests and exact-head CI verified (list commands / run links).
+- [ ] If visual: before/after actual rendered previews, both themes, sparse/dense, mobile and animation/static fallback as applicable.
+- [ ] If live: authorised scope, coverage and privacy reviewed; preserve source counts and discrepancy status.
+- [ ] Relevant docs, STATUS and roadmap/decision record updated; distinguish implementation from unverified claims.
 
-## Evidence and verification
+## Limitations and merge/release
 
-- [ ] \`python -m unittest discover -s tests -v\` passed
-- [ ] \`python -m open_source_metro --input examples/demo-activity.json --output output\` passed
-- [ ] All three committed SVGs match regenerated output byte-for-byte
-- [ ] Midnight and parchment previews visually inspected
-- [ ] Narrow-width GitHub-readme screenshot inspected (or explicitly blocked)
-- [ ] Relevant documentation / \`AGENTS.md\` updated
-
-**Exact test result / CI link:**
-
-**Before / after images (required for visual changes):**
-
-## Risks, breaking changes and rollback
-
-State what could go wrong, what's unverified, and how to revert. Do not claim CI or browser checks you have not run.
-
-## Release impact
-
-Is owner approval required for a visual direction, live account integration, privacy boundary, dependency, release or visibility change?
+List unrun checks, risks, rollback path and required owner approvals. Do not equate CI success with visual or release acceptance.

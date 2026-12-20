@@ -75,9 +75,9 @@ Non-authoritative metadata such as language/stars may be included in the input b
 - \`source="github"\` means the input claims publicly observed GitHub events. This does **not** mean all contributions have been retrieved.
 - GitHub's public Events API, repository commit history, pull requests and contribution calendar can differ in visibility, counting rules, historical coverage and ownership. No current adapter has proven equivalence.
 - Inactive/blank cells mean **absent from the input**, not zero real activity.
-- The fixed 53-week period ends at \`generated_at\`; events after that exact instant or outside the displayed period must not be treated as observed.
+- The 53-week annual (or 16-week portrait) period ends at \`generated_at\`; events after that exact instant or outside the displayed period must not be treated as observed.
 - In Living Network and its profile layouts, only five repositories are drawn as labelled routes; the REST-only calendar uses every eligible in-window source event from **all supplied repositories**. The original Atlas is a separate five-repository view. No arbitrary 240-event cap or partial-day deletion is allowed. Events outside the requested time window and the actual number of observed days/weeks must be disclosed.
-- Only real safe public URLs can become clickable in a future interactive preview. The current static exports do not need links.
+- Only safe GitHub HTTPS URLs may be used in source links in the local interactive preview. Static profile exports do not require external links.
 
 ## Determinism and deduplication
 
@@ -126,3 +126,8 @@ Validation: exact provider/type, matching username, distinct ISO calendar dates,
 The optional `_coverage` manifest records scope, configured limits, actual page counts, retries, repository-discovery exclusions and per-repository mapped events, skipped event candidates and first/last observations. `_selection` records the featured subset and omitted counts. The profile pack exports documented fields only; arbitrary additional fields are discarded. This is not a general-purpose secret scanner. Treat imported snapshots as untrusted and review every public artefact.
 
 GraphQL calendar exports preserve the provider aggregate (`total_contributions`), the sum of returned days (`daily_total_contributions`) and reconciliation status (`matched` or `mismatch`). A persistent provider discrepancy is explicitly labelled in SVGs and README snippets; displayed totals use only returned days in the displayed window. The importer rejects inconsistent reconciliation metadata and legacy snapshots with undeclared mismatches. No daily count or aggregate is modified to force agreement. When recorded, UTC query bounds must be ordered and returned dates must fall within them. A missing day has `data-calendar-status="unknown"` and no `data-count`; a returned day has `data-calendar-status="reported"` and its exact count. The outlined unknown state is distinct from a filled zero state.
+
+
+### Balanced history and publication
+
+`_coverage.commit_time_slices` is 1 or 4 for the year collector; `commit_pages_per_repository_maximum` is the configured cap across slices. In balanced mode each per-repository `commit_windows` entry records from/to, pages, rows and possible truncation. Page totals include all slices; shared boundary event IDs are deduplicated. The approved owner preview assets are rendered images only; the raw account snapshot remains uncommitted. See [security](../SECURITY.md) and [asset provenance](../assets/owner/README.md).

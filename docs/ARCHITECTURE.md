@@ -1,143 +1,53 @@
-# Architecture | Open Source Metro
+# Architecture
 
-## Intent and current stage
+Open Source Metro is a standalone Python 3.11+ src-layout package (`0.1.0.dev0` at review). Standard-library core, setuptools >=68, MIT. Optional `animation` extra: Pillow >=10,<14 and CairoSVG >=2.7,<3; native Cairo may be needed locally. No mandatory Node, database, external font, frontend framework, hosted backend or paid service.
 
-Open Source Metro is a pure-Python offline rendering engine with optional bounded public GitHub REST collection and independent authenticated GraphQL calendar collection. Static SVGs require no network or JavaScript; the standalone Living Network HTML uses local JavaScript for replay. There is no database, hosted backend, telemetry or automated profile-write integration.
-
-The current implementation is a **pre-alpha renderer**. It was extracted from GitHub Activity Studio without importing the legacy map generators.
-
-## System boundary
-
-\`\`\`text
-                         Trusted local / user-supplied file
-                                     |
-                   examples/demo-activity.json or custom v1 JSON
-                                     |
-                                     v
-                  +-------------------------------+
-                  | validation.normalise(snapshot)|
-                  |  * schema + timestamp checks  |
-                  |  * repository and event IDs   |
-                  |  * URL/Unicode restrictions    |
-                  |  * deterministic dedup/order   |
-                  +-------------------------------+
-                                     |
-                  normalised events/repositories (in memory)
-                                     |
-                                     v
-                  +------------------------------------+
-                  | renderer.render(data, theme)       |
-                  |  * select 53-week date window      |
-                  |  * feature five source routes      |
-                  |  * build 371-cell Sun-Sat lattice   |
-                  |  * compute straight service tracks |
-                  |  * place week stops and terminals  |
-                  |  * generate accessible SVG/XML     |
-                  +------------------------------------+
-                                     |
-                            static SVG export
-                                     |
-                              GitHub README
-\`\`\`
-
-The CLI also offers a **demo-only** \`expand_showcase()\` function that adds seeded, explicitly invented events to display a higher-density design. It must never be invoked for \`source="github"\`.
-
-## Modules and responsibilities
-
-### \`src/open_source_metro/validation.py\`
-
-Public functions:
-- \`utc_timestamp(value)\`: reject non-UTC and missing-zone times.
-- \`safe_label(value, limit)\`: reject control characters, illegal XML code points, bidi overrides and excessive lengths.
-- \`safe_url(value)\`: allow only safe GitHub HTTPS links; others become \`None\`.
-- \`normalise(source)\`: validate the entire v1 snapshot; reject unknown repository references and conflicting duplicate IDs; sort events by UTC timestamp and ID.
-
-Normalised keys: \`generated\` (UTC datetime), \`source\`, \`user\`, \`repos\`, \`events\`, \`repo_total\`, \`event_total\`. Each event has \`id\`, \`kind\`, \`repo\`, \`date\`, \`count\`, \`url\`.
-
-Do **not** bypass this layer with ad hoc parsing of raw JSON.
-
-### \`src/open_source_metro/renderer.py\`
-
-- \`SERVICE\`: five source-event kinds and distinct service names/colours.
-- \`COLORS\`: midnight and parchment themes.
-- \`metro_track(events, positions, index)\`: returns a straight horizontal SVG track and an observed-active-week stop list for one service.
-- \`render(data, theme="midnight")\`: validates data and emits a standalone SVG string.
-- \`expand_showcase(snapshot)\`: fixed-seed, artificial density illustration; demo input only.
-- \`generate(fixture, output)\`: exports one original fixture and two illustration variants.
-- \`main()\`: \`--input\` and \`--output\` CLI parameters.
-
-The layout is approximately **1440 × 602 SVG units**. \`GX\`, \`GY\`, \`GAP\` and \`CELL\` control chart geometry. Dates are Sunday-first for a fixed 53-week window ending at \`generated_at\`, not at the host computer's current clock time.
-
-### \`src/open_source_metro/__main__.py\` and packaging
-
-\`python -m open_source_metro\` and the installed \`open-source-metro\` console command both reach \`renderer.main()\`.
-
-\`pyproject.toml\` defines a src-layout Python package. The runtime renderer uses only the standard library.
-
-## Core visual semantics
-
-**Calendar:** every cell is one UTC day. Intensity reflects units in the supplied snapshot. The blank state means “not observed”, not an authoritative statement about total GitHub contributions.
-
-**Metro services:** five horizontal lanes occupy grid gutters. A coloured stop represents a week containing at least one event of that particular kind. The line between stops is **schematic transport styling**, not a claim that daily contributions occurred throughout the week or that a train visited unrelated repositories.
-
-**Terminals:** one prominent numbered marker per featured repository, attached to the date of a selected meaningful source event. The station index is explained in the directory below the chart. The current model features up to five repositories.
-
-**Event selection:** all observed in-window events from the supplied source are retained in day-square totals. At most five active repositories receive visible routes, selected by observed activity. Other collected repository events still contribute to the annual calendar. Only events outside the 53-week calendar or after the snapshot cut-off are excluded. No arbitrary 240-event cap or boundary-day deletion remains. The first/last observed date and active-week coverage are disclosed for real data.
-
-**Synthetic showcases:** use \`random.Random(9407)\`, add 188 illustration-only source-shaped events, and visibly state these are invented. The original fixture view is never expanded.
-
-## Data integrity and security assumptions
-
-Source rows are **untrusted**. User-controlled text is XML-escaped in labels and \`title\` metadata. Validate and limit all identifiers, URLs, dates, numeric counts, repository references and duplicate IDs. Do not render raw user-supplied HTML. Do not include external CSS/JS, fonts, authentication cookies or tokens in generated SVGs.
-
-**Threat model:** malicious snapshot text, invalid Unicode, confusing event semantics, deceptive repository ownership, real/private-data leakage, malformed SVG, unsafe links and generated-output drift. Keep the validator independent from the layout.
-
-## Determinism contract
-
-For a fixed snapshot, Python version and theme, generated SVG bytes should remain stable. No \`datetime.now()\`, unseeded random values, environment-sensitive fonts embedded in SVG, unordered iteration affecting display, implicit timezones or live API lookups.
-
-The CI workflow regenerates all three SVGs and compares bytes against \`assets/\`. Any changed output should be intentional, reviewed visually and committed with corresponding test updates.
-
-## Extension boundaries
-
-- **Collector extensions:** must be an independent adapter, not embedded in \`render()\`; require separate coverage/privacy/design approval. GitHub REST events are not equivalent to the complete contribution calendar.
-- **Browser replay:** read-only, accessible, keyboard usable, reduced-motion aware and independent of remote services for the demo.
-- **Future additional layouts:** should retain the shared semantic model, deterministic SVG generation and readable calendar, with visual acceptance before major rearrangement.
-- **Future packaging:** no runtime dependency explosion; ensure Windows without WSL still works.
-
-## Existing technical debt / known limits
-
-- The current wide image is hard to interpret at narrow GitHub mobile widths.
-- Station choice and route representation are a design candidate, not final approval.
-- Only five repositories are featured. Richer multi-repository interaction is not yet implemented.
-- Bounded REST collectors and independent GraphQL calendar collection exist. Neither proves complete private or unobserved activity; manual workflow validation is outstanding.
-- No screenshot-based, pixel-level visual regression system exists yet.
-- Offline CI passed on the 18 November 2026 master baseline; validate each new commit separately.
-- Current static SVGs are intended for GitHub READMEs; animation is not required.
-
-
-## Two independent real-account data sources
+## Data flow
 
 ```text
-             GitHub GraphQL profile-visible contributions
-                 (optional, authorised read-only POST)
-                                |
-                       _calendar.days[]
-                                |
-                                v
-                  53-week / 16-week DAY SQUARES
-                                ^
-                                |
-                  v1 source 'activity' only when GraphQL absent
-
-          GitHub REST public repository histories (bounded)
-                                |
-                         v1 activity[]
-                                |
-                                v
-                 up to five featured project ROUTES
+Local v1 JSON OR public REST adapters
+                     |
+              validate + normalise
+                     |
+            independent event ledger
+                     |
+    optional GraphQL calendar (separate)
+                     |
+     snapshot -> selection -> layout plan
+                     |
+          SVG / local HTML / optional GIF
+                     |
+       local output or downloadable CI artefact
 ```
 
-The two layers are intentionally **not added together**. GraphQL day counts are GitHub profile-visible totals, which may include restricted anonymous activity according to public profile settings. REST public repository history provides verifiable repository/event IDs, but is incomplete. An unobserved REST event is not proof of a zero GitHub day. The official contribution-calendar adapter is in `contribution_calendar.py`, with a fixed GraphQL endpoint and strict validation. Snapshots without `_calendar` remain supported and will use source-ledger counts with an explicit partial-coverage label.
+GraphQL belongs to the profile CLI, not the renderer. It uses the same generation timestamp as REST; no private repository attribution. Static SVGs require no network or script. HTML replay uses embedded local JS. Live profile workflow uses a read-only ephemeral Actions token; it does not publish to profile or owner assets.
 
-The original Atlas uses five selected repositories and discloses omitted source events. Living Network, compact and mobile retain all eligible events within their displayed scope; GraphQL counts replace only the profile day squares, never route events. Unknown GraphQL dates are outlined and have no numeric count attribute. A returned zero is distinct.
+## Modules
+
+All package modules under `src/open_source_metro/`.
+
+| Module | Entry points / responsibility |
+|---|---|
+| validation.py | normalise, utc_timestamp, safe_label, safe_url; strict v1, stable ordering, identity and URL hygiene |
+| renderer.py / __main__.py | render, generate, expand_showcase; original Atlas 1440×602, five event-type lanes, selected five repos. Module/console CLI generates demo assets; use render directly for real Atlas |
+| living_network.py | build_plan, render_svg, browser_html, demo_story; full-year repo journeys, same-week markers, source ledger and controls |
+| compact_profile.py | compact_plan, render_compact; classic 1360×462 53-week card, optional independent GraphQL |
+| mobile_profile.py | mobile_plan, render_mobile; classic 460×808 16-week portrait, ranks by in-window activity |
+| network_profile.py | render_network; integrated common-axis cards with adaptive height, reuses compact/mobile plans, themes and source stations |
+| network_replay.py | frame_svg, render_gif; chronological reveal and observed-stop train, optional rasterisation |
+| public_events.py | fetch_public_events, convert_events; recent token-free public REST sampler |
+| year_history.py | PublicGitHub, collect_year; bounded history, repo selection, dedup, coverage, optional commit slices |
+| contribution_calendar.py | fetch_contribution_calendar, parse_calendar, normalise_calendar_for_snapshot, contribution_intensity; fixed GraphQL endpoint, discrepancy reporting |
+| http_safety.py | RejectRedirect, no_redirect_open; shared fixed-host transport |
+| profile_cli.py | select_repositories, exportable_snapshot, export_profile, main; live or offline export orchestration and provenance |
+
+`tools/render_compact_gif.py` and `tools/render_replay_gif.py` remain optional classic GIF exporters. `examples/demo-activity.json` is the ten-event fictional fixture. `assets/` contains reproducible synthetic SVG/HTML and reviewed GIF samples; `assets/owner/` holds separately approved real rendered previews. `tests/` mirrors modules and contracts. `.github/workflows/` contains three permanent workflows; consult [Development](DEVELOPMENT.md).
+
+## Design boundaries
+
+- Display dates derive from the supplied snapshot timestamp, not the host clock. 53 Sunday-first weeks include the current partial week; mobile uses 16. Only in-window events up to the exact generation instant are eligible.
+- Atlas uses event-type services and five repository terminals. Its selected-repository ledger differs from the repo-route family. Living Network and profile plans retain all eligible source events from the supplied snapshot, while drawing at most five active routes. Explicit CLI featured filtering changes the supplied ledger.
+- Classic and integrated static profile renderers use GraphQL counts when supplied; the full Living Network/Atlas remain source-event views. Do not silently change semantics across presets.
+- Integrated replay hides future cells, tracks and stations until their week; tracks reveal on arrival, trains remain at the latest observed station. Its metrics describe the full window, not elapsed frames. Shared weeks are not dependencies.
+- Rendering is deterministic for a fixed input and options. Rasterisation/font differences mean GIF pixels are not required to match across OSes. Keep source collection separate from rendering and core dependency-free.
+- [Data contract](DATA_CONTRACT.md) governs data; [collection guide](YEAR_HISTORY_AND_SELF_SERVICE.md) governs API/CLI; [design principles](DESIGN_PRINCIPLES.md) governs presentation. [Status](STATUS.md) holds current evidence rather than duplicating it here.
