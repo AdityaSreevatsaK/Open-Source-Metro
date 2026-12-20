@@ -1,0 +1,71 @@
+# Owner-authorised public-only validation. Never merge this branch.
+name: Validate balanced Metro history and native replay
+on:
+  push:
+    branches: [validation/balanced-network-replay-2026-12-20]
+    paths: ['.github/workflows/validate-balanced-network-replay-once.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'e538698aff41f402b66d923278d4e5bddc949b38'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install optional animation dependencies
+        run: python -m pip install -e ".[animation]"
+      - name: Collect bounded public history and render midnight profile
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m open_source_metro.profile_cli --username AdityaSreevatsaK --max-repos 20 --pages 2 --days 365 --balanced-history --require-calendar --design network --animate --layout both --theme midnight --output review/midnight
+      - name: Render paper theme from identical snapshot
+        run: python -m open_source_metro.profile_cli --input review/midnight/source-snapshot.json --design network --animate --layout both --theme paper --output review/paper
+      - name: Validate source reconciliation, scope, GIFs and station provenance
+        shell: python
+        run: |
+          import json
+          from collections import Counter
+          from pathlib import Path
+          from PIL import Image
+          import xml.etree.ElementTree as ET
+          raw = json.loads(Path("review/midnight/source-snapshot.json").read_text(encoding="utf-8"))
+          assert raw["source"] == "github"
+          assert len(raw["repositories"]) <= 20
+          c = raw["_coverage"]
+          assert c["public_repositories_only"] and c["commit_time_slices"] == 4
+          assert c["complete_contribution_history"] is False
+          assert len({e["id"] for e in raw["activity"]}) == len(raw["activity"])
+          assert sum(d["count"] for d in raw["_calendar"]["days"]) == raw["_calendar"]["total_contributions"]
+          for entry in c["per_repository"].values():
+              assert len(entry["commit_windows"]) == 4
+              assert all(w["pages"] <= 2 for w in entry["commit_windows"])
+          for theme in ("midnight", "paper"):
+              folder = Path("review") / theme
+              assert json.loads((folder/"source-snapshot.json").read_text(encoding="utf-8")) == raw
+              for layout, width in (("compact",850), ("mobile",460)):
+                  root = ET.parse(folder/f"profile-{layout}.svg").getroot()
+                  assert root.get("data-design") == "network"
+                  assert root.get("role") == "img"
+                  gif = folder/f"profile-{layout}.gif"
+                  assert gif.stat().st_size <= 3_000_000
+                  with Image.open(gif) as im:
+                      assert im.format == "GIF" and im.width == width and im.n_frames >= 8
+                      im.seek(im.n_frames-1)
+                      assert im.info["duration"] == 2200
+          months = dict(sorted(Counter(e["occurred_at"][:7] for e in raw["activity"]).items()))
+          report = {"repositories":len(raw["repositories"]), "events":len(raw["activity"]), "calendar_contributions":raw["_calendar"]["total_contributions"], "events_by_month":months, "requests":c["requests"], "possible_history_truncation":c["possible_history_truncation"]}
+          Path("review/validation-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(report))
+      - name: Upload reviewable public previews
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: balanced-metro-network-replay
+          path: review/
+          retention-days: 7
+          if-no-files-found: error
