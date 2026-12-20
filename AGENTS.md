@@ -197,3 +197,7 @@ For Living Network work, read [docs/LIVING_NETWORK_EXPERIMENT.md](docs/LIVING_NE
 ## Release hardening rules
 
 Use the shared profile CLI for manual workflow orchestration. Reject HTTP redirects; use only bounded rate-limit retries. Do not treat missing GraphQL dates as zero: outline unknown dates, omit their numeric count attribute and retain independent REST event counts. Reject inconsistent reconciliation metadata and query windows. A provider discrepancy may be preserved only with both exact totals, explicit mismatch status and visible warning; legacy undeclared mismatches are rejected. Export only documented snapshot fields; still review input and artefacts for sensitive content. The legacy Atlas selects five repositories; the Living Network family includes all collected in-window events in its source-only calendar. No manual public-account dispatch or release without owner approval.
+
+## Owner-approved README snapshot (20 December 2026)
+
+The explicitly approved dated rendered images under `assets/owner/` are an exception to the synthetic-only committed preview rule. Keep their provenance alongside them. Do not commit the underlying account JSON, publish to the profile repository, or automatically refresh real-account images without separate approval. The synthetic gallery and deterministic fixture checks remain intact.
