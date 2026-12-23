@@ -193,7 +193,7 @@ def main(argv=None) -> None:
     parser.add_argument("--pages", type=int, default=2)
     parser.add_argument("--include-forks", action="store_true")
     parser.add_argument("--balanced-history", action="store_true", help="Fetch four commit time slices, each with the configured page cap")
-    parser.add_argument("--animate", action="store_true", help="Generate an optional integrated network GIF alongside static SVGs")
+    parser.add_argument("--animate", action="store_true", help="Generate an animated desktop SVG and optional integrated network GIFs alongside static SVGs")
     parser.add_argument("--layout", choices=("compact", "mobile", "both"), default="both")
     parser.add_argument("--theme", choices=("midnight", "paper"), default="midnight")
     parser.add_argument("--design", choices=("classic", "network"), default="classic", help="Opt-in integrated metro network candidate")
@@ -225,8 +225,14 @@ def main(argv=None) -> None:
     files = export_profile(data, args.output, layout=args.layout,
                            theme=args.theme, featured=featured, design=args.design)
     if args.animate:
+        from .network_motion import animate, enlarge_text
         from .network_replay import render_gif
         selected = select_repositories(data, featured)
+        if args.layout != "mobile":
+            still = enlarge_text(render_network(selected, theme=args.theme), theme=args.theme)
+            animated = args.output / "profile-compact-animated.svg"
+            animated.write_text(animate(still, theme=args.theme), encoding="utf-8")
+            files.append(animated)
         for layout in (("compact", "mobile") if args.layout == "both" else (args.layout,)):
             files.append(render_gif(selected, args.output / f"profile-{layout}.gif", layout=layout, theme=args.theme))
     for file in files:

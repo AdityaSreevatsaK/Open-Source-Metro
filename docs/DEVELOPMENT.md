@@ -39,7 +39,7 @@ Actions pinned by commit. CI is synthetic/mock-only (dependency installation may
 
 ## Testing and review
 
-- Full unit suite is authoritative; inspect exact comparison commands in CI, regenerate only affected reviewed synthetic assets from identical inputs and review differences. Do not overwrite owner images. Tests should cover malformed input, escaping, UTC boundaries, duplicate records, unknown dates, discrepancy metadata, pagination and deterministic output.
+- Full unit suite is authoritative; inspect exact comparison commands in CI, regenerate only affected reviewed synthetic assets from identical inputs and review differences. Do not refresh owner images; after an approved renderer change, rebuild them with `python tools/build_owner_previews.py` (`--check` reports drift). Tests should cover malformed input, escaping, UTC boundaries, duplicate records, unknown dates, discrepancy metadata, pagination and deterministic output.
 - Run integrated GIF smoke when animation, layout or dependency behaviour changes. Pixel bytes can differ across environments; check structure, dimensions, size, frame/hold and source-backed chronology.
 - For visual changes compare actual dark/light images, sparse/dense inputs and mobile widths. For browser replay open local HTML and check play/pause, speed, restart, week scrubber, repository filter, ledger, keyboard, focus and reduced motion. Verify GitHub image embedding separately.
 - Use focused branches/PRs and exact SHA validation per [AGENTS](../AGENTS.md). No release on green tests alone.

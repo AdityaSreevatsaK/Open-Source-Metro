@@ -25,6 +25,7 @@ The next design, Living Network, made each route a project rather than an event 
 | 20 Dec, [#7](https://github.com/AdityaSreevatsaK/Open-Source-Metro/pull/7) | Desktop compression, mobile metric separation, native integrated GIF, four commit time slices with explicit page accounting; real GIF smoke CI. |
 | [#8](https://github.com/AdityaSreevatsaK/Open-Source-Metro/pull/8) | [Live failure](https://github.com/AdityaSreevatsaK/Open-Source-Metro/actions/runs/50600867348): provider aggregate differed from daily sum. Fixed by one retry and truthful preservation/disclosure of both totals. [Corrected validation](https://github.com/AdityaSreevatsaK/Open-Source-Metro/actions/runs/50601266927) passed with a two-unit discrepancy, 20 repositories and 1,604 events. Upstream cause unknown. |
 | [#9](https://github.com/AdityaSreevatsaK/Open-Source-Metro/pull/9) | Owner requested cleanup and real images, not a long synthetic README. Published only reviewed image files; moved gallery into docs. Retired four one-off workflow files; kept core CI and test fixtures. |
+| 23 Dec, animated README | Owner found the README chart hard to read and static, and approved script-free SVG animation, reversing the earlier rule against it. Fixed unsorted percentile ranking, enlarged desktop text and derived animated previews from the committed SVGs, not from new data. Trains ride above the rail so that they never cover a station. |
 
 ## Lessons to retain
 

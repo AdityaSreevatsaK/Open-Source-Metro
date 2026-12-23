@@ -4,7 +4,7 @@ Priorities are ordered by product value, not historical conversation order. Chec
 
 ## P0 | Finish the real preview experience
 
-- Fix/verify integrated heatmap percentile input sorting; compare exact source counts and expected colour ranks.
+- Rebuild or retire the owner replay GIF, whose day shades predate the percentile fix.
 - Review actual desktop/mobile SVGs and GIFs, especially animation-header spacing, sparse routes, long names, contrast, accessibility and narrow GitHub widths. Retain static fallback.
 - Improve time-diverse **route selection** based on observed weeks, not merely recent volume; compare coverage on the same public ledger. Retain truthful max-five route scope and report omissions.
 - Improve public historical discovery where demonstrably useful: older public repos, explicitly selected third-party repos, bounded pagination and conditional caching. Do not try to recover private events. Measure latency and actual observed coverage before expanding API work.

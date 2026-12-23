@@ -6,6 +6,7 @@ Current README direction, not a replacement for classic presets or final release
 - Common week axis, month guides, separate legend row, wrapped names, colour-coded routes and source-backed merge/release markers. Dotted intervals denote gaps; shared-week bands and markers mean co-activity only.
 - Reuses compact/mobile plans and palette, at most five active routes. Independent GraphQL day squares; preserve unknown/zero and mismatch warnings.
 - `network_replay.frame_svg` reveals weeks chronologically, hides future segments and stations, and positions trains at last observed stops. `render_gif` rasterises with optional Pillow/CairoSVG, default 27 desktop / 16 mobile sampled frames, 150 ms per frame and 2.2-second final hold, loops, 850/460px width, 3 MB bound. Header metrics remain full-window totals. Static SVG remains the fallback.
+- `network_motion.animate` adds a script-free CSS layer to the desktop SVG: a 16-second loop in which numbered, route-coloured trains shuttle along existing tracks and pause only at observed stations (at most eight per route), plus a calendar reading highlight. Movement is illustrative and does not represent activity between stations. `enlarge_text` raises small desktop text for README widths. `--animate` writes `profile-compact-animated.svg`, which needs no optional dependency, before the GIFs.
 
 ```sh
 python -m pip install -e ".[animation]"
