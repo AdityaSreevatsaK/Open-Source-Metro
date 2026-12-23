@@ -61,7 +61,7 @@ def render_network(raw: dict, *, layout: str = "compact", theme: str = "midnight
     height = footer+(48 if mobile else 29)
     center = lambda w: x0+w*step+cell/2
     coactive = Counter(w for route in routes for w in route["weeks"])
-    counts = [v for d,v in (official or {}).items() if p["start"] <= d <= p["today"] and v>0]
+    counts = sorted(v for d,v in (official or {}).items() if p["start"] <= d <= p["today"] and v>0)
     total = sum(counts) if official is not None else sum(e["count"] for e in p["events"])
     provenance = ("GITHUB PROFILE COUNTS · PARTIAL PUBLIC ROUTES" if official is not None else
                   "SYNTHETIC DEMONSTRATION · NOT REAL ACTIVITY" if demo else "OBSERVED PUBLIC EVENTS · PARTIAL HISTORY")

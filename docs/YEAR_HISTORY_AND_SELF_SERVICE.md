@@ -26,9 +26,9 @@ Set a read-only `GITHUB_TOKEN` in the local environment to retrieve the GraphQL 
 | --layout | both (default), compact or mobile |
 | --theme | midnight (default) or paper |
 | --design | classic (default) or network |
-| --animate | Integrated network GIFs, optional dependencies |
+| --animate | Animated desktop SVG and integrated network GIFs; the GIFs need optional dependencies |
 
-Output: selected `profile-compact.svg` and/or `profile-mobile.svg`, optional matching GIFs, allowlisted `source-snapshot.json`, `README_SNIPPET.md`. Static SVGs remain present with animation. Export locally or download the artefact; manual embed only. `year_history` module also exports source JSON with equivalent live scope flags. `public_events` is a separate recent sampler.
+Output: selected `profile-compact.svg` and/or `profile-mobile.svg`, optional `profile-compact-animated.svg` and matching GIFs, allowlisted `source-snapshot.json`, `README_SNIPPET.md`. Static SVGs remain present with animation. Export locally or download the artefact; manual embed only. `year_history` module also exports source JSON with equivalent live scope flags. `public_events` is a separate recent sampler.
 
 ## REST endpoints and limits
 

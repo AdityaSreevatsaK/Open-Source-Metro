@@ -10,4 +10,13 @@ Source: [successful live validation run 50601266927](https://github.com/AdityaSr
 - Calendar includes profile-visible counts, potentially anonymous restricted contributions. Routes represent independently observed public repository history.
 - These images are a dated snapshot, not a live updating feed. No profile repository or account settings are changed.
 
-The files are copied byte-for-byte from the successful validation artefact.
+## Changes since the validation artefact
+
+The SVGs were first copied byte-for-byte from that artefact. On 23 December 2026 they were rebuilt from those copies by `python tools/build_owner_previews.py`, with owner approval:
+
+- `metro-midnight.svg`, `metro-paper.svg`: 48 of 121 active days recoloured, because the renderer had ranked unsorted counts; small text enlarged; labels and legend moved to fit. These are the reduced-motion stills.
+- `metro-mobile.svg`: 19 of 55 active days recoloured for the same reason.
+- `metro-midnight-animated.svg`, `metro-paper-animated.svg`: new, derived from the stills. Trains and the calendar highlight are illustrative and represent no activity between stations.
+- `metro-replay.gif`: still the original artefact file. Its day shades predate the correction, so the README no longer links to it.
+
+No count, date, station or route changed. `python tools/build_owner_previews.py --check` confirms that the files match the code. The originals remain in Git history at `fb83e0e`.

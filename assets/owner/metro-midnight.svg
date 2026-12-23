@@ -4,22 +4,22 @@
 <defs><style><![CDATA[
 text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 .heading{font-size:26px;font-weight:800;letter-spacing:-.8px}
-.metric{font-size:15px;font-weight:700}
-.tag{font-size:10px;font-weight:700;letter-spacing:.45px}
-.label{font-size:11px;font-weight:600}
-.name{font-size:11px;font-weight:700}
-.month{font-size:10px;font-weight:650}
+.metric{font-size:20px;font-weight:700}
+.tag{font-size:16px;font-weight:700;letter-spacing:.45px}
+.label{font-size:17px;font-weight:600}
+.name{font-size:18px;font-weight:700}
+.month{font-size:15px;font-weight:650}
 ]]></style></defs>
 <rect width="1360" height="529" fill="#070C15"/>
 <rect x="12" y="12" width="1336" height="505" rx="21" fill="#101B2B" stroke="#294057"/>
 <rect x="35" y="29" width="5" height="43" rx="2.5" fill="#5AEFC0"/>
 <text x="50.00" y="50.00" class="heading" text-anchor="start" fill="#EDF6FF">OPEN SOURCE METRO</text>
-<text x="50.00" y="69.00" class="tag" text-anchor="start" fill="#9BB2C7">DAILY SUM ≠ API TOTAL · PUBLIC ROUTES PARTIAL</text>
+<text x="50.00" y="73.00" class="tag" text-anchor="start" fill="#9BB2C7">DAILY SUM ≠ API TOTAL · PUBLIC ROUTES PARTIAL</text>
 <text x="1325.00" y="49.00" class="metric" text-anchor="end" fill="#EDF6FF">7,983 returned day counts</text>
-<text x="1325.00" y="69.00" class="label" text-anchor="end" fill="#9BB2C7">1,604 public events · 5 routes</text>
+<text x="1325.00" y="73.00" class="label" text-anchor="end" fill="#9BB2C7">1,604 public events · 5 routes</text>
 <rect x="35" y="88" width="1290" height="399" rx="13" fill="#132235" stroke="#294057"/>
-<text x="48.00" y="105.00" class="tag" text-anchor="start" fill="#9BB2C7">CONTRIBUTION CALENDAR</text>
-<text x="1312.00" y="105.00" class="tag" text-anchor="end" fill="#9BB2C7">53 WEEKS · UTC</text>
+<text x="48.00" y="103.00" class="tag" style="font-size:14px" text-anchor="start" fill="#9BB2C7">CONTRIBUTION CALENDAR</text>
+<text x="1312.00" y="103.00" class="tag" style="font-size:14px" text-anchor="end" fill="#9BB2C7">53 WEEKS · UTC</text>
 <line class="month-guide" data-week="0" x1="280.50" x2="280.50" y1="125" y2="473" stroke="#294057" stroke-width=".8" opacity=".65"/>
 <text x="280.50" y="119.00" class="month" text-anchor="middle" fill="#9BB2C7">DEC</text>
 <line class="month-guide" data-week="2" x1="318.50" x2="318.50" y1="125" y2="473" stroke="#294057" stroke-width=".8" opacity=".65"/>
@@ -61,7 +61,7 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 <rect class="network-day" data-week="0" data-date="2025-12-23" data-count="1" data-calendar-status="reported" data-source-count="0" x="274.00" y="160.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2025-12-23: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="0" data-date="2025-12-24" data-count="0" data-calendar-status="reported" data-source-count="0" x="274.00" y="176.00" width="13" height="13" rx="2.6" fill="#233246"><title>2025-12-24: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="0" data-date="2025-12-25" data-count="0" data-calendar-status="reported" data-source-count="0" x="274.00" y="192.00" width="13" height="13" rx="2.6" fill="#233246"><title>2025-12-25: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="0" data-date="2025-12-26" data-count="2" data-calendar-status="reported" data-source-count="0" x="274.00" y="208.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2025-12-26: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="0" data-date="2025-12-26" data-count="2" data-calendar-status="reported" data-source-count="0" x="274.00" y="208.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2025-12-26: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="0" data-date="2025-12-27" data-count="0" data-calendar-status="reported" data-source-count="0" x="274.00" y="224.00" width="13" height="13" rx="2.6" fill="#233246"><title>2025-12-27: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="1" data-date="2025-12-28" data-count="0" data-calendar-status="reported" data-source-count="0" x="293.00" y="128.00" width="13" height="13" rx="2.6" fill="#233246"><title>2025-12-28: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="1" data-date="2025-12-29" data-count="1" data-calendar-status="reported" data-source-count="0" x="293.00" y="144.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2025-12-29: 1 GitHub contributions</title></rect>
@@ -98,7 +98,7 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 <rect class="network-day" data-week="5" data-date="2026-01-29" data-count="0" data-calendar-status="reported" data-source-count="0" x="369.00" y="192.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-01-29: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="5" data-date="2026-01-30" data-count="0" data-calendar-status="reported" data-source-count="0" x="369.00" y="208.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-01-30: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="5" data-date="2026-01-31" data-count="0" data-calendar-status="reported" data-source-count="0" x="369.00" y="224.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-01-31: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="6" data-date="2026-02-01" data-count="2" data-calendar-status="reported" data-source-count="0" x="388.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-02-01: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="6" data-date="2026-02-01" data-count="2" data-calendar-status="reported" data-source-count="0" x="388.00" y="128.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-02-01: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="6" data-date="2026-02-02" data-count="0" data-calendar-status="reported" data-source-count="0" x="388.00" y="144.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-02-02: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="6" data-date="2026-02-03" data-count="0" data-calendar-status="reported" data-source-count="0" x="388.00" y="160.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-02-03: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="6" data-date="2026-02-04" data-count="0" data-calendar-status="reported" data-source-count="0" x="388.00" y="176.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-02-04: 0 GitHub contributions</title></rect>
@@ -125,36 +125,36 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 <rect class="network-day" data-week="9" data-date="2026-02-25" data-count="1" data-calendar-status="reported" data-source-count="0" x="445.00" y="176.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-02-25: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="9" data-date="2026-02-26" data-count="0" data-calendar-status="reported" data-source-count="0" x="445.00" y="192.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-02-26: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="9" data-date="2026-02-27" data-count="0" data-calendar-status="reported" data-source-count="0" x="445.00" y="208.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-02-27: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="9" data-date="2026-02-28" data-count="2" data-calendar-status="reported" data-source-count="0" x="445.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-02-28: 2 GitHub contributions</title></rect>
-<rect class="network-day" data-week="10" data-date="2026-03-01" data-count="2" data-calendar-status="reported" data-source-count="0" x="464.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-01: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="9" data-date="2026-02-28" data-count="2" data-calendar-status="reported" data-source-count="0" x="445.00" y="224.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-02-28: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="10" data-date="2026-03-01" data-count="2" data-calendar-status="reported" data-source-count="0" x="464.00" y="128.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-01: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="10" data-date="2026-03-02" data-count="0" data-calendar-status="reported" data-source-count="0" x="464.00" y="144.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-03-02: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="10" data-date="2026-03-03" data-count="1" data-calendar-status="reported" data-source-count="0" x="464.00" y="160.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-03: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="10" data-date="2026-03-04" data-count="0" data-calendar-status="reported" data-source-count="0" x="464.00" y="176.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-03-04: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="10" data-date="2026-03-05" data-count="0" data-calendar-status="reported" data-source-count="0" x="464.00" y="192.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-03-05: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="10" data-date="2026-03-06" data-count="2" data-calendar-status="reported" data-source-count="0" x="464.00" y="208.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-06: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="10" data-date="2026-03-06" data-count="2" data-calendar-status="reported" data-source-count="0" x="464.00" y="208.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-06: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="10" data-date="2026-03-07" data-count="0" data-calendar-status="reported" data-source-count="0" x="464.00" y="224.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-03-07: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="11" data-date="2026-03-08" data-count="2" data-calendar-status="reported" data-source-count="0" x="483.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-08: 2 GitHub contributions</title></rect>
-<rect class="network-day" data-week="11" data-date="2026-03-09" data-count="2" data-calendar-status="reported" data-source-count="0" x="483.00" y="144.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-09: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="11" data-date="2026-03-08" data-count="2" data-calendar-status="reported" data-source-count="0" x="483.00" y="128.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-08: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="11" data-date="2026-03-09" data-count="2" data-calendar-status="reported" data-source-count="0" x="483.00" y="144.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-09: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="11" data-date="2026-03-10" data-count="0" data-calendar-status="reported" data-source-count="0" x="483.00" y="160.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-03-10: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="11" data-date="2026-03-11" data-count="2" data-calendar-status="reported" data-source-count="0" x="483.00" y="176.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-11: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="11" data-date="2026-03-11" data-count="2" data-calendar-status="reported" data-source-count="0" x="483.00" y="176.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-11: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="11" data-date="2026-03-12" data-count="0" data-calendar-status="reported" data-source-count="0" x="483.00" y="192.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-03-12: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="11" data-date="2026-03-13" data-count="1" data-calendar-status="reported" data-source-count="0" x="483.00" y="208.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-13: 1 GitHub contributions</title></rect>
-<rect class="network-day" data-week="11" data-date="2026-03-14" data-count="2" data-calendar-status="reported" data-source-count="0" x="483.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-14: 2 GitHub contributions</title></rect>
-<rect class="network-day" data-week="12" data-date="2026-03-15" data-count="2" data-calendar-status="reported" data-source-count="0" x="502.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-15: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="11" data-date="2026-03-14" data-count="2" data-calendar-status="reported" data-source-count="0" x="483.00" y="224.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-14: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="12" data-date="2026-03-15" data-count="2" data-calendar-status="reported" data-source-count="0" x="502.00" y="128.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-15: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="12" data-date="2026-03-16" data-count="1" data-calendar-status="reported" data-source-count="0" x="502.00" y="144.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-16: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="12" data-date="2026-03-17" data-count="3" data-calendar-status="reported" data-source-count="0" x="502.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-17: 3 GitHub contributions</title></rect>
 <rect class="network-day" data-week="12" data-date="2026-03-18" data-count="1" data-calendar-status="reported" data-source-count="0" x="502.00" y="176.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-18: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="12" data-date="2026-03-19" data-count="1" data-calendar-status="reported" data-source-count="0" x="502.00" y="192.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-19: 1 GitHub contributions</title></rect>
-<rect class="network-day" data-week="12" data-date="2026-03-20" data-count="2" data-calendar-status="reported" data-source-count="0" x="502.00" y="208.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-20: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="12" data-date="2026-03-20" data-count="2" data-calendar-status="reported" data-source-count="0" x="502.00" y="208.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-20: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="12" data-date="2026-03-21" data-count="0" data-calendar-status="reported" data-source-count="0" x="502.00" y="224.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-03-21: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="13" data-date="2026-03-22" data-count="1" data-calendar-status="reported" data-source-count="0" x="521.00" y="128.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-22: 1 GitHub contributions</title></rect>
-<rect class="network-day" data-week="13" data-date="2026-03-23" data-count="2" data-calendar-status="reported" data-source-count="0" x="521.00" y="144.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-23: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="13" data-date="2026-03-23" data-count="2" data-calendar-status="reported" data-source-count="0" x="521.00" y="144.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-23: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="13" data-date="2026-03-24" data-count="0" data-calendar-status="reported" data-source-count="0" x="521.00" y="160.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-03-24: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="13" data-date="2026-03-25" data-count="1" data-calendar-status="reported" data-source-count="0" x="521.00" y="176.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-25: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="13" data-date="2026-03-26" data-count="1" data-calendar-status="reported" data-source-count="0" x="521.00" y="192.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-26: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="13" data-date="2026-03-27" data-count="4" data-calendar-status="reported" data-source-count="0" x="521.00" y="208.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-27: 4 GitHub contributions</title></rect>
-<rect class="network-day" data-week="13" data-date="2026-03-28" data-count="2" data-calendar-status="reported" data-source-count="0" x="521.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-28: 2 GitHub contributions</title></rect>
-<rect class="network-day" data-week="14" data-date="2026-03-29" data-count="2" data-calendar-status="reported" data-source-count="0" x="540.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-29: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="13" data-date="2026-03-28" data-count="2" data-calendar-status="reported" data-source-count="0" x="521.00" y="224.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-28: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="14" data-date="2026-03-29" data-count="2" data-calendar-status="reported" data-source-count="0" x="540.00" y="128.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-29: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="14" data-date="2026-03-30" data-count="1" data-calendar-status="reported" data-source-count="0" x="540.00" y="144.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-03-30: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="14" data-date="2026-03-31" data-count="5" data-calendar-status="reported" data-source-count="0" x="540.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-03-31: 5 GitHub contributions</title></rect>
 <rect class="network-day" data-week="14" data-date="2026-04-01" data-count="1" data-calendar-status="reported" data-source-count="0" x="540.00" y="176.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-04-01: 1 GitHub contributions</title></rect>
@@ -163,9 +163,9 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 <rect class="network-day" data-week="14" data-date="2026-04-04" data-count="4" data-calendar-status="reported" data-source-count="0" x="540.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-04-04: 4 GitHub contributions</title></rect>
 <rect class="network-day" data-week="15" data-date="2026-04-05" data-count="1" data-calendar-status="reported" data-source-count="0" x="559.00" y="128.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-04-05: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="15" data-date="2026-04-06" data-count="1" data-calendar-status="reported" data-source-count="0" x="559.00" y="144.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-04-06: 1 GitHub contributions</title></rect>
-<rect class="network-day" data-week="15" data-date="2026-04-07" data-count="2" data-calendar-status="reported" data-source-count="0" x="559.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-04-07: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="15" data-date="2026-04-07" data-count="2" data-calendar-status="reported" data-source-count="0" x="559.00" y="160.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-04-07: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="15" data-date="2026-04-08" data-count="6" data-calendar-status="reported" data-source-count="0" x="559.00" y="176.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-04-08: 6 GitHub contributions</title></rect>
-<rect class="network-day" data-week="15" data-date="2026-04-09" data-count="2" data-calendar-status="reported" data-source-count="0" x="559.00" y="192.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-04-09: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="15" data-date="2026-04-09" data-count="2" data-calendar-status="reported" data-source-count="0" x="559.00" y="192.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-04-09: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="15" data-date="2026-04-10" data-count="3" data-calendar-status="reported" data-source-count="0" x="559.00" y="208.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-04-10: 3 GitHub contributions</title></rect>
 <rect class="network-day" data-week="15" data-date="2026-04-11" data-count="0" data-calendar-status="reported" data-source-count="0" x="559.00" y="224.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-04-11: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="16" data-date="2026-04-12" data-count="0" data-calendar-status="reported" data-source-count="0" x="578.00" y="128.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-04-12: 0 GitHub contributions</title></rect>
@@ -296,30 +296,30 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 <rect class="network-day" data-week="33" data-date="2026-08-15" data-count="1" data-calendar-status="reported" data-source-count="0" x="901.00" y="224.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-08-15: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="34" data-date="2026-08-16" data-count="0" data-calendar-status="reported" data-source-count="0" x="920.00" y="128.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-08-16: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="34" data-date="2026-08-17" data-count="1" data-calendar-status="reported" data-source-count="0" x="920.00" y="144.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-08-17: 1 GitHub contributions</title></rect>
-<rect class="network-day" data-week="34" data-date="2026-08-18" data-count="2" data-calendar-status="reported" data-source-count="0" x="920.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-08-18: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="34" data-date="2026-08-18" data-count="2" data-calendar-status="reported" data-source-count="0" x="920.00" y="160.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-08-18: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="34" data-date="2026-08-19" data-count="0" data-calendar-status="reported" data-source-count="0" x="920.00" y="176.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-08-19: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="34" data-date="2026-08-20" data-count="0" data-calendar-status="reported" data-source-count="0" x="920.00" y="192.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-08-20: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="34" data-date="2026-08-21" data-count="3" data-calendar-status="reported" data-source-count="0" x="920.00" y="208.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-08-21: 3 GitHub contributions</title></rect>
 <rect class="network-day" data-week="34" data-date="2026-08-22" data-count="0" data-calendar-status="reported" data-source-count="0" x="920.00" y="224.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-08-22: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="35" data-date="2026-08-23" data-count="2" data-calendar-status="reported" data-source-count="0" x="939.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-08-23: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="35" data-date="2026-08-23" data-count="2" data-calendar-status="reported" data-source-count="0" x="939.00" y="128.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-08-23: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="35" data-date="2026-08-24" data-count="0" data-calendar-status="reported" data-source-count="0" x="939.00" y="144.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-08-24: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="35" data-date="2026-08-25" data-count="2" data-calendar-status="reported" data-source-count="0" x="939.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-08-25: 2 GitHub contributions</title></rect>
-<rect class="network-day" data-week="35" data-date="2026-08-26" data-count="2" data-calendar-status="reported" data-source-count="0" x="939.00" y="176.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-08-26: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="35" data-date="2026-08-25" data-count="2" data-calendar-status="reported" data-source-count="0" x="939.00" y="160.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-08-25: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="35" data-date="2026-08-26" data-count="2" data-calendar-status="reported" data-source-count="0" x="939.00" y="176.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-08-26: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="35" data-date="2026-08-27" data-count="0" data-calendar-status="reported" data-source-count="0" x="939.00" y="192.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-08-27: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="35" data-date="2026-08-28" data-count="1" data-calendar-status="reported" data-source-count="0" x="939.00" y="208.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-08-28: 1 GitHub contributions</title></rect>
-<rect class="network-day" data-week="35" data-date="2026-08-29" data-count="2" data-calendar-status="reported" data-source-count="0" x="939.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-08-29: 2 GitHub contributions</title></rect>
-<rect class="network-day" data-week="36" data-date="2026-08-30" data-count="2" data-calendar-status="reported" data-source-count="0" x="958.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-08-30: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="35" data-date="2026-08-29" data-count="2" data-calendar-status="reported" data-source-count="0" x="939.00" y="224.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-08-29: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="36" data-date="2026-08-30" data-count="2" data-calendar-status="reported" data-source-count="0" x="958.00" y="128.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-08-30: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="36" data-date="2026-08-31" data-count="1" data-calendar-status="reported" data-source-count="0" x="958.00" y="144.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-08-31: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="36" data-date="2026-09-01" data-count="0" data-calendar-status="reported" data-source-count="0" x="958.00" y="160.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-09-01: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="36" data-date="2026-09-02" data-count="2" data-calendar-status="reported" data-source-count="0" x="958.00" y="176.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-09-02: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="36" data-date="2026-09-02" data-count="2" data-calendar-status="reported" data-source-count="0" x="958.00" y="176.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-09-02: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="36" data-date="2026-09-03" data-count="1" data-calendar-status="reported" data-source-count="0" x="958.00" y="192.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-09-03: 1 GitHub contributions</title></rect>
 <rect class="network-day" data-week="36" data-date="2026-09-04" data-count="0" data-calendar-status="reported" data-source-count="0" x="958.00" y="208.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-09-04: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="36" data-date="2026-09-05" data-count="2" data-calendar-status="reported" data-source-count="0" x="958.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-09-05: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="36" data-date="2026-09-05" data-count="2" data-calendar-status="reported" data-source-count="0" x="958.00" y="224.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-09-05: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="37" data-date="2026-09-06" data-count="0" data-calendar-status="reported" data-source-count="0" x="977.00" y="128.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-09-06: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="37" data-date="2026-09-07" data-count="0" data-calendar-status="reported" data-source-count="0" x="977.00" y="144.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-09-07: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="37" data-date="2026-09-08" data-count="0" data-calendar-status="reported" data-source-count="0" x="977.00" y="160.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-09-08: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="37" data-date="2026-09-09" data-count="0" data-calendar-status="reported" data-source-count="0" x="977.00" y="176.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-09-09: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="37" data-date="2026-09-10" data-count="2" data-calendar-status="reported" data-source-count="0" x="977.00" y="192.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-09-10: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="37" data-date="2026-09-10" data-count="2" data-calendar-status="reported" data-source-count="0" x="977.00" y="192.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-09-10: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="37" data-date="2026-09-11" data-count="0" data-calendar-status="reported" data-source-count="0" x="977.00" y="208.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-09-11: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="37" data-date="2026-09-12" data-count="0" data-calendar-status="reported" data-source-count="0" x="977.00" y="224.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-09-12: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="38" data-date="2026-09-13" data-count="0" data-calendar-status="reported" data-source-count="0" x="996.00" y="128.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-09-13: 0 GitHub contributions</title></rect>
@@ -364,11 +364,11 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 <rect class="network-day" data-week="43" data-date="2026-10-22" data-count="0" data-calendar-status="reported" data-source-count="0" x="1091.00" y="192.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-10-22: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="43" data-date="2026-10-23" data-count="0" data-calendar-status="reported" data-source-count="0" x="1091.00" y="208.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-10-23: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="43" data-date="2026-10-24" data-count="6" data-calendar-status="reported" data-source-count="7" x="1091.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-10-24: 6 GitHub contributions</title></rect>
-<rect class="network-day" data-week="44" data-date="2026-10-25" data-count="41" data-calendar-status="reported" data-source-count="40" x="1110.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-10-25: 41 GitHub contributions</title></rect>
+<rect class="network-day" data-week="44" data-date="2026-10-25" data-count="41" data-calendar-status="reported" data-source-count="40" x="1110.00" y="128.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-10-25: 41 GitHub contributions</title></rect>
 <rect class="network-day" data-week="44" data-date="2026-10-26" data-count="3" data-calendar-status="reported" data-source-count="4" x="1110.00" y="144.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-10-26: 3 GitHub contributions</title></rect>
 <rect class="network-day" data-week="44" data-date="2026-10-27" data-count="17" data-calendar-status="reported" data-source-count="16" x="1110.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-10-27: 17 GitHub contributions</title></rect>
 <rect class="network-day" data-week="44" data-date="2026-10-28" data-count="7" data-calendar-status="reported" data-source-count="3" x="1110.00" y="176.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-10-28: 7 GitHub contributions</title></rect>
-<rect class="network-day" data-week="44" data-date="2026-10-29" data-count="2" data-calendar-status="reported" data-source-count="0" x="1110.00" y="192.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-10-29: 2 GitHub contributions</title></rect>
+<rect class="network-day" data-week="44" data-date="2026-10-29" data-count="2" data-calendar-status="reported" data-source-count="0" x="1110.00" y="192.00" width="13" height="13" rx="2.6" fill="#268F6D"><title>2026-10-29: 2 GitHub contributions</title></rect>
 <rect class="network-day" data-week="44" data-date="2026-10-30" data-count="0" data-calendar-status="reported" data-source-count="0" x="1110.00" y="208.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-10-30: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="44" data-date="2026-10-31" data-count="0" data-calendar-status="reported" data-source-count="0" x="1110.00" y="224.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-10-31: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="45" data-date="2026-11-01" data-count="0" data-calendar-status="reported" data-source-count="0" x="1129.00" y="128.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-11-01: 0 GitHub contributions</title></rect>
@@ -378,20 +378,20 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 <rect class="network-day" data-week="45" data-date="2026-11-05" data-count="21" data-calendar-status="reported" data-source-count="6" x="1129.00" y="192.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-05: 21 GitHub contributions</title></rect>
 <rect class="network-day" data-week="45" data-date="2026-11-06" data-count="16" data-calendar-status="reported" data-source-count="0" x="1129.00" y="208.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-06: 16 GitHub contributions</title></rect>
 <rect class="network-day" data-week="45" data-date="2026-11-07" data-count="21" data-calendar-status="reported" data-source-count="0" x="1129.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-07: 21 GitHub contributions</title></rect>
-<rect class="network-day" data-week="46" data-date="2026-11-08" data-count="34" data-calendar-status="reported" data-source-count="0" x="1148.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-08: 34 GitHub contributions</title></rect>
-<rect class="network-day" data-week="46" data-date="2026-11-09" data-count="110" data-calendar-status="reported" data-source-count="0" x="1148.00" y="144.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-09: 110 GitHub contributions</title></rect>
-<rect class="network-day" data-week="46" data-date="2026-11-10" data-count="77" data-calendar-status="reported" data-source-count="2" x="1148.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-10: 77 GitHub contributions</title></rect>
-<rect class="network-day" data-week="46" data-date="2026-11-11" data-count="79" data-calendar-status="reported" data-source-count="1" x="1148.00" y="176.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-11: 79 GitHub contributions</title></rect>
-<rect class="network-day" data-week="46" data-date="2026-11-12" data-count="55" data-calendar-status="reported" data-source-count="8" x="1148.00" y="192.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-12: 55 GitHub contributions</title></rect>
-<rect class="network-day" data-week="46" data-date="2026-11-13" data-count="55" data-calendar-status="reported" data-source-count="7" x="1148.00" y="208.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-13: 55 GitHub contributions</title></rect>
+<rect class="network-day" data-week="46" data-date="2026-11-08" data-count="34" data-calendar-status="reported" data-source-count="0" x="1148.00" y="128.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-08: 34 GitHub contributions</title></rect>
+<rect class="network-day" data-week="46" data-date="2026-11-09" data-count="110" data-calendar-status="reported" data-source-count="0" x="1148.00" y="144.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-09: 110 GitHub contributions</title></rect>
+<rect class="network-day" data-week="46" data-date="2026-11-10" data-count="77" data-calendar-status="reported" data-source-count="2" x="1148.00" y="160.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-10: 77 GitHub contributions</title></rect>
+<rect class="network-day" data-week="46" data-date="2026-11-11" data-count="79" data-calendar-status="reported" data-source-count="1" x="1148.00" y="176.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-11: 79 GitHub contributions</title></rect>
+<rect class="network-day" data-week="46" data-date="2026-11-12" data-count="55" data-calendar-status="reported" data-source-count="8" x="1148.00" y="192.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-12: 55 GitHub contributions</title></rect>
+<rect class="network-day" data-week="46" data-date="2026-11-13" data-count="55" data-calendar-status="reported" data-source-count="7" x="1148.00" y="208.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-13: 55 GitHub contributions</title></rect>
 <rect class="network-day" data-week="46" data-date="2026-11-14" data-count="274" data-calendar-status="reported" data-source-count="47" x="1148.00" y="224.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-14: 274 GitHub contributions</title></rect>
 <rect class="network-day" data-week="47" data-date="2026-11-15" data-count="272" data-calendar-status="reported" data-source-count="80" x="1167.00" y="128.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-15: 272 GitHub contributions</title></rect>
-<rect class="network-day" data-week="47" data-date="2026-11-16" data-count="248" data-calendar-status="reported" data-source-count="16" x="1167.00" y="144.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-16: 248 GitHub contributions</title></rect>
-<rect class="network-day" data-week="47" data-date="2026-11-17" data-count="166" data-calendar-status="reported" data-source-count="38" x="1167.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-17: 166 GitHub contributions</title></rect>
+<rect class="network-day" data-week="47" data-date="2026-11-16" data-count="248" data-calendar-status="reported" data-source-count="16" x="1167.00" y="144.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-16: 248 GitHub contributions</title></rect>
+<rect class="network-day" data-week="47" data-date="2026-11-17" data-count="166" data-calendar-status="reported" data-source-count="38" x="1167.00" y="160.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-17: 166 GitHub contributions</title></rect>
 <rect class="network-day" data-week="47" data-date="2026-11-18" data-count="340" data-calendar-status="reported" data-source-count="220" x="1167.00" y="176.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-18: 340 GitHub contributions</title></rect>
-<rect class="network-day" data-week="47" data-date="2026-11-19" data-count="191" data-calendar-status="reported" data-source-count="230" x="1167.00" y="192.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-19: 191 GitHub contributions</title></rect>
-<rect class="network-day" data-week="47" data-date="2026-11-20" data-count="247" data-calendar-status="reported" data-source-count="238" x="1167.00" y="208.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-20: 247 GitHub contributions</title></rect>
-<rect class="network-day" data-week="47" data-date="2026-11-21" data-count="165" data-calendar-status="reported" data-source-count="82" x="1167.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-21: 165 GitHub contributions</title></rect>
+<rect class="network-day" data-week="47" data-date="2026-11-19" data-count="191" data-calendar-status="reported" data-source-count="230" x="1167.00" y="192.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-19: 191 GitHub contributions</title></rect>
+<rect class="network-day" data-week="47" data-date="2026-11-20" data-count="247" data-calendar-status="reported" data-source-count="238" x="1167.00" y="208.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-20: 247 GitHub contributions</title></rect>
+<rect class="network-day" data-week="47" data-date="2026-11-21" data-count="165" data-calendar-status="reported" data-source-count="82" x="1167.00" y="224.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-21: 165 GitHub contributions</title></rect>
 <rect class="network-day" data-week="48" data-date="2026-11-22" data-count="16" data-calendar-status="reported" data-source-count="0" x="1186.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-22: 16 GitHub contributions</title></rect>
 <rect class="network-day" data-week="48" data-date="2026-11-23" data-count="25" data-calendar-status="reported" data-source-count="24" x="1186.00" y="144.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-23: 25 GitHub contributions</title></rect>
 <rect class="network-day" data-week="48" data-date="2026-11-24" data-count="23" data-calendar-status="reported" data-source-count="12" x="1186.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-24: 23 GitHub contributions</title></rect>
@@ -399,43 +399,42 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 <rect class="network-day" data-week="48" data-date="2026-11-26" data-count="17" data-calendar-status="reported" data-source-count="6" x="1186.00" y="192.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-26: 17 GitHub contributions</title></rect>
 <rect class="network-day" data-week="48" data-date="2026-11-27" data-count="0" data-calendar-status="reported" data-source-count="0" x="1186.00" y="208.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-11-27: 0 GitHub contributions</title></rect>
 <rect class="network-day" data-week="48" data-date="2026-11-28" data-count="4" data-calendar-status="reported" data-source-count="21" x="1186.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-28: 4 GitHub contributions</title></rect>
-<rect class="network-day" data-week="49" data-date="2026-11-29" data-count="52" data-calendar-status="reported" data-source-count="17" x="1205.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-29: 52 GitHub contributions</title></rect>
+<rect class="network-day" data-week="49" data-date="2026-11-29" data-count="52" data-calendar-status="reported" data-source-count="17" x="1205.00" y="128.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-11-29: 52 GitHub contributions</title></rect>
 <rect class="network-day" data-week="49" data-date="2026-11-30" data-count="11" data-calendar-status="reported" data-source-count="6" x="1205.00" y="144.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-11-30: 11 GitHub contributions</title></rect>
 <rect class="network-day" data-week="49" data-date="2026-12-01" data-count="15" data-calendar-status="reported" data-source-count="18" x="1205.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-01: 15 GitHub contributions</title></rect>
-<rect class="network-day" data-week="49" data-date="2026-12-02" data-count="120" data-calendar-status="reported" data-source-count="67" x="1205.00" y="176.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-02: 120 GitHub contributions</title></rect>
-<rect class="network-day" data-week="49" data-date="2026-12-03" data-count="36" data-calendar-status="reported" data-source-count="11" x="1205.00" y="192.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-03: 36 GitHub contributions</title></rect>
-<rect class="network-day" data-week="49" data-date="2026-12-04" data-count="29" data-calendar-status="reported" data-source-count="35" x="1205.00" y="208.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-04: 29 GitHub contributions</title></rect>
-<rect class="network-day" data-week="49" data-date="2026-12-05" data-count="73" data-calendar-status="reported" data-source-count="49" x="1205.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-05: 73 GitHub contributions</title></rect>
-<rect class="network-day" data-week="50" data-date="2026-12-06" data-count="65" data-calendar-status="reported" data-source-count="32" x="1224.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-06: 65 GitHub contributions</title></rect>
-<rect class="network-day" data-week="50" data-date="2026-12-07" data-count="40" data-calendar-status="reported" data-source-count="3" x="1224.00" y="144.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-07: 40 GitHub contributions</title></rect>
+<rect class="network-day" data-week="49" data-date="2026-12-02" data-count="120" data-calendar-status="reported" data-source-count="67" x="1205.00" y="176.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-02: 120 GitHub contributions</title></rect>
+<rect class="network-day" data-week="49" data-date="2026-12-03" data-count="36" data-calendar-status="reported" data-source-count="11" x="1205.00" y="192.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-03: 36 GitHub contributions</title></rect>
+<rect class="network-day" data-week="49" data-date="2026-12-04" data-count="29" data-calendar-status="reported" data-source-count="35" x="1205.00" y="208.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-04: 29 GitHub contributions</title></rect>
+<rect class="network-day" data-week="49" data-date="2026-12-05" data-count="73" data-calendar-status="reported" data-source-count="49" x="1205.00" y="224.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-05: 73 GitHub contributions</title></rect>
+<rect class="network-day" data-week="50" data-date="2026-12-06" data-count="65" data-calendar-status="reported" data-source-count="32" x="1224.00" y="128.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-06: 65 GitHub contributions</title></rect>
+<rect class="network-day" data-week="50" data-date="2026-12-07" data-count="40" data-calendar-status="reported" data-source-count="3" x="1224.00" y="144.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-07: 40 GitHub contributions</title></rect>
 <rect class="network-day" data-week="50" data-date="2026-12-08" data-count="5" data-calendar-status="reported" data-source-count="0" x="1224.00" y="160.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-08: 5 GitHub contributions</title></rect>
-<rect class="network-day" data-week="50" data-date="2026-12-09" data-count="40" data-calendar-status="reported" data-source-count="53" x="1224.00" y="176.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-09: 40 GitHub contributions</title></rect>
+<rect class="network-day" data-week="50" data-date="2026-12-09" data-count="40" data-calendar-status="reported" data-source-count="53" x="1224.00" y="176.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-09: 40 GitHub contributions</title></rect>
 <rect class="network-day" data-week="50" data-date="2026-12-10" data-count="12" data-calendar-status="reported" data-source-count="0" x="1224.00" y="192.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-10: 12 GitHub contributions</title></rect>
 <rect class="network-day" data-week="50" data-date="2026-12-11" data-count="0" data-calendar-status="reported" data-source-count="0" x="1224.00" y="208.00" width="13" height="13" rx="2.6" fill="#233246"><title>2026-12-11: 0 GitHub contributions</title></rect>
-<rect class="network-day" data-week="50" data-date="2026-12-12" data-count="47" data-calendar-status="reported" data-source-count="36" x="1224.00" y="224.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-12: 47 GitHub contributions</title></rect>
+<rect class="network-day" data-week="50" data-date="2026-12-12" data-count="47" data-calendar-status="reported" data-source-count="36" x="1224.00" y="224.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-12: 47 GitHub contributions</title></rect>
 <rect class="network-day" data-week="51" data-date="2026-12-13" data-count="25" data-calendar-status="reported" data-source-count="15" x="1243.00" y="128.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-13: 25 GitHub contributions</title></rect>
 <rect class="network-day" data-week="51" data-date="2026-12-14" data-count="523" data-calendar-status="reported" data-source-count="41" x="1243.00" y="144.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-14: 523 GitHub contributions</title></rect>
 <rect class="network-day" data-week="51" data-date="2026-12-15" data-count="1049" data-calendar-status="reported" data-source-count="0" x="1243.00" y="160.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-15: 1049 GitHub contributions</title></rect>
-<rect class="network-day" data-week="51" data-date="2026-12-16" data-count="225" data-calendar-status="reported" data-source-count="0" x="1243.00" y="176.00" width="13" height="13" rx="2.6" fill="#3EC995"><title>2026-12-16: 225 GitHub contributions</title></rect>
+<rect class="network-day" data-week="51" data-date="2026-12-16" data-count="225" data-calendar-status="reported" data-source-count="0" x="1243.00" y="176.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-16: 225 GitHub contributions</title></rect>
 <rect class="network-day" data-week="51" data-date="2026-12-17" data-count="1374" data-calendar-status="reported" data-source-count="0" x="1243.00" y="192.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-17: 1374 GitHub contributions</title></rect>
 <rect class="network-day" data-week="51" data-date="2026-12-18" data-count="577" data-calendar-status="reported" data-source-count="6" x="1243.00" y="208.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-18: 577 GitHub contributions</title></rect>
 <rect class="network-day" data-week="51" data-date="2026-12-19" data-count="484" data-calendar-status="reported" data-source-count="46" x="1243.00" y="224.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-19: 484 GitHub contributions</title></rect>
 <rect class="network-day" data-week="52" data-date="2026-12-20" data-count="512" data-calendar-status="reported" data-source-count="49" x="1262.00" y="128.00" width="13" height="13" rx="2.6" fill="#7FF8C0"><title>2026-12-20: 512 GitHub contributions</title></rect>
 <text x="48.00" y="260.00" class="label" text-anchor="start" fill="#9BB2C7">Outlined = unknown · filled blank = zero</text>
-<text x="1193.00" y="260.00" class="tag" text-anchor="end" fill="#9BB2C7">LOW</text>
-<rect x="1201" y="250" width="14" height="11" rx="2" fill="#236049"/>
-<rect x="1220" y="250" width="14" height="11" rx="2" fill="#268F6D"/>
-<rect x="1239" y="250" width="14" height="11" rx="2" fill="#3EC995"/>
-<rect x="1258" y="250" width="14" height="11" rx="2" fill="#7FF8C0"/>
+<text x="1177.00" y="260.00" class="tag" text-anchor="end" fill="#9BB2C7">LOW</text>
+<rect x="1185" y="250" width="14" height="11" rx="2" fill="#236049"/>
+<rect x="1204" y="250" width="14" height="11" rx="2" fill="#268F6D"/>
+<rect x="1223" y="250" width="14" height="11" rx="2" fill="#3EC995"/>
+<rect x="1242" y="250" width="14" height="11" rx="2" fill="#7FF8C0"/>
 <text x="1312.00" y="260.00" class="tag" text-anchor="end" fill="#9BB2C7">HIGH</text>
 <line x1="48" x2="1312" y1="272" y2="272" stroke="#294057"/>
 <text x="48.00" y="289.00" class="tag" text-anchor="start" fill="#EDF6FF">PROJECT ROUTES</text>
 <text x="1312.00" y="289.00" class="label" text-anchor="end" fill="#9BB2C7">◉ Merge   ◆ Release</text>
 <g class="network-route" data-repo="AdityaSreevatsaK/agentic-engineering-toolkit"><title>AdityaSreevatsaK/agentic-engineering-toolkit · 8 observed weeks</title>
-<rect x="47" y="302" width="24" height="17" rx="5" fill="#5AEFC0"/>
-<text x="59.00" y="314.00" class="tag" text-anchor="middle" fill="#070C15">01</text>
-<text x="78.00" y="313.00" class="name" text-anchor="start" fill="#EDF6FF">agentic-engineering-</text>
-<text x="78.00" y="325.00" class="name" text-anchor="start" fill="#EDF6FF">toolkit</text>
+<rect x="45" y="306.50" width="28" height="21" rx="5" fill="#5AEFC0"/>
+<text x="59.00" y="322.00" class="tag" style="font-size:14px" text-anchor="middle" fill="#070C15">01</text>
+<text x="80.00" y="323.00" class="name" text-anchor="start" fill="#EDF6FF">agentic-engineering-toolkit</text>
 <text x="1313.00" y="321.00" class="label" text-anchor="end" fill="#9BB2C7">8w</text>
 <line class="network-track" data-from-week="43" data-to-week="44" x1="1097.50" x2="1116.50" y1="317" y2="317" stroke="#5AEFC0" stroke-width="3.8" stroke-linecap="round"/>
 <line class="network-track" data-from-week="44" data-to-week="45" x1="1116.50" x2="1135.50" y1="317" y2="317" stroke="#5AEFC0" stroke-width="3.8" stroke-linecap="round"/>
@@ -478,9 +477,9 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 </g>
 </g>
 <g class="network-route" data-repo="AdityaSreevatsaK/Taiyous-Novel-Library"><title>AdityaSreevatsaK/Taiyous-Novel-Library · 7 observed weeks</title>
-<rect x="47" y="340" width="24" height="17" rx="5" fill="#BFABFF"/>
-<text x="59.00" y="352.00" class="tag" text-anchor="middle" fill="#070C15">02</text>
-<text x="78.00" y="351.00" class="name" text-anchor="start" fill="#EDF6FF">Taiyous-Novel-Library</text>
+<rect x="45" y="336.50" width="28" height="21" rx="5" fill="#BFABFF"/>
+<text x="59.00" y="352.00" class="tag" style="font-size:14px" text-anchor="middle" fill="#070C15">02</text>
+<text x="80.00" y="353.00" class="name" text-anchor="start" fill="#EDF6FF">Taiyous-Novel-Library</text>
 <text x="1313.00" y="351.00" class="label" text-anchor="end" fill="#9BB2C7">7w</text>
 <line class="network-track" data-from-week="46" data-to-week="47" x1="1154.50" x2="1173.50" y1="347" y2="347" stroke="#BFABFF" stroke-width="3.8" stroke-linecap="round"/>
 <line class="network-track" data-from-week="47" data-to-week="48" x1="1173.50" x2="1192.50" y1="347" y2="347" stroke="#BFABFF" stroke-width="3.8" stroke-linecap="round"/>
@@ -518,9 +517,9 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 </g>
 </g>
 <g class="network-route" data-repo="AdityaSreevatsaK/Taiyous-Manga-Library"><title>AdityaSreevatsaK/Taiyous-Manga-Library · 5 observed weeks</title>
-<rect x="47" y="370" width="24" height="17" rx="5" fill="#FF9C89"/>
-<text x="59.00" y="382.00" class="tag" text-anchor="middle" fill="#070C15">03</text>
-<text x="78.00" y="381.00" class="name" text-anchor="start" fill="#EDF6FF">Taiyous-Manga-Library</text>
+<rect x="45" y="366.50" width="28" height="21" rx="5" fill="#FF9C89"/>
+<text x="59.00" y="382.00" class="tag" style="font-size:14px" text-anchor="middle" fill="#070C15">03</text>
+<text x="80.00" y="383.00" class="name" text-anchor="start" fill="#EDF6FF">Taiyous-Manga-Library</text>
 <text x="1313.00" y="381.00" class="label" text-anchor="end" fill="#9BB2C7">5w</text>
 <line class="network-track" data-from-week="47" data-to-week="48" x1="1173.50" x2="1192.50" y1="377" y2="377" stroke="#FF9C89" stroke-width="3.8" stroke-linecap="round"/>
 <line class="network-track" data-from-week="48" data-to-week="49" x1="1192.50" x2="1211.50" y1="377" y2="377" stroke="#FF9C89" stroke-width="3.8" stroke-linecap="round"/>
@@ -548,10 +547,9 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 </g>
 </g>
 <g class="network-route" data-repo="AdityaSreevatsaK/Taiyous-Movies-TV-Library"><title>AdityaSreevatsaK/Taiyous-Movies-TV-Library · 5 observed weeks</title>
-<rect x="47" y="392" width="24" height="17" rx="5" fill="#FFD37E"/>
-<text x="59.00" y="404.00" class="tag" text-anchor="middle" fill="#070C15">04</text>
-<text x="78.00" y="403.00" class="name" text-anchor="start" fill="#EDF6FF">Taiyous-Movies-TV-</text>
-<text x="78.00" y="415.00" class="name" text-anchor="start" fill="#EDF6FF">Library</text>
+<rect x="45" y="396.50" width="28" height="21" rx="5" fill="#FFD37E"/>
+<text x="59.00" y="412.00" class="tag" style="font-size:14px" text-anchor="middle" fill="#070C15">04</text>
+<text x="80.00" y="413.00" class="name" text-anchor="start" fill="#EDF6FF">Taiyous-Movies-TV-Library</text>
 <text x="1313.00" y="411.00" class="label" text-anchor="end" fill="#9BB2C7">5w</text>
 <line class="network-track" data-from-week="47" data-to-week="48" x1="1173.50" x2="1192.50" y1="407" y2="407" stroke="#FFD37E" stroke-width="3.8" stroke-linecap="round"/>
 <line class="network-track" data-from-week="48" data-to-week="49" x1="1192.50" x2="1211.50" y1="407" y2="407" stroke="#FFD37E" stroke-width="3.8" stroke-linecap="round"/>
@@ -578,10 +576,9 @@ text{font-family:DejaVu Sans,Segoe UI,Arial,sans-serif}
 </g>
 </g>
 <g class="network-route" data-repo="AdityaSreevatsaK/Taiyou-Manga-Storage-Controller"><title>AdityaSreevatsaK/Taiyou-Manga-Storage-Controller · 3 observed weeks</title>
-<rect x="47" y="422" width="24" height="17" rx="5" fill="#81CBFF"/>
-<text x="59.00" y="434.00" class="tag" text-anchor="middle" fill="#070C15">05</text>
-<text x="78.00" y="433.00" class="name" text-anchor="start" fill="#EDF6FF">Taiyou-Manga-Storage-</text>
-<text x="78.00" y="445.00" class="name" text-anchor="start" fill="#EDF6FF">Controller</text>
+<rect x="45" y="426.50" width="28" height="21" rx="5" fill="#81CBFF"/>
+<text x="59.00" y="442.00" class="tag" style="font-size:14px" text-anchor="middle" fill="#070C15">05</text>
+<text x="80.00" y="443.00" class="name" text-anchor="start" fill="#EDF6FF">Taiyou-Manga-Storage-Controller</text>
 <text x="1313.00" y="441.00" class="label" text-anchor="end" fill="#9BB2C7">3w</text>
 <line class="network-track" data-from-week="47" data-to-week="48" x1="1173.50" x2="1192.50" y1="437" y2="437" stroke="#81CBFF" stroke-width="3.8" stroke-linecap="round"/>
 <line class="network-track" data-from-week="48" data-to-week="49" x1="1192.50" x2="1211.50" y1="437" y2="437" stroke="#81CBFF" stroke-width="3.8" stroke-linecap="round"/>
